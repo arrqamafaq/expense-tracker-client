@@ -13,7 +13,7 @@ const navItems: NavItemProp[] = [
   { title: "DashBoard", href: "dashboard", icon: IconLayoutDashboardFilled },
   { title: "Wallet", href: "wallet", icon: IconWallet },
   { title: "Categories", href: "category", icon: IconCategory },
-  { title: "Transaction", href: "transactions", icon: IconMoneybag },
+  { title: "Transaction", href: "transaction", icon: IconMoneybag },
   { title: "Login", href: "auth/login", icon: IconLogin },
 ];
 export interface NavItemProp {
