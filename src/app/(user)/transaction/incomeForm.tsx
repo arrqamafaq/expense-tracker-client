@@ -39,11 +39,12 @@ const IncomeForm = () => {
       className="w-full flex flex-col gap-8 items-center justify-center mt-5"
     >
       <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="bankName">
+        <label className="block mb-2 text-base" htmlFor="BankAccountId">
           Select Wallet
         </label>
 
         <select
+          id="BankAccountId"
           className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
           {...register("BankAccountId")}
         >
