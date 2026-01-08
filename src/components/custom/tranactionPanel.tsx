@@ -2,7 +2,9 @@
 
 import Button from "../ui/button";
 
-export type Tabs = "Expense" | "Income" | "Transfer";
+export type Tabs = "Expense" | "Income" | "Transfer" | "Loan";
+
+const panelTabs: Tabs[] = ["Expense", "Income", "Transfer", "Loan"];
 
 const TranactionPanel = ({
   setCurrentTab,
@@ -16,36 +18,18 @@ const TranactionPanel = ({
 
   return (
     <div className="w-full p-1 flex justify-between items-center border border-gray-200-200 rounded-full mt-3 ">
-      <Button
-        variant="primary"
-        id="Expense"
-        shape="pill"
-        size="small"
-        className="bg-transparent w-full hover:bg-zinc-800 active:bg-zinc-800"
-        onClick={(e) => handleActiveTab(e)}
-      >
-        Expense
-      </Button>
-      <Button
-        variant="primary"
-        id="Income"
-        shape="pill"
-        size="small"
-        className="bg-transparent w-full hover:bg-zinc-800 active:bg-zinc-800"
-        onClick={(e) => handleActiveTab(e)}
-      >
-        Income
-      </Button>
-      <Button
-        variant="primary"
-        id="Transfer"
-        shape="pill"
-        size="small"
-        className="bg-transparent w-full hover:bg-zinc-800 active:bg-zinc-800"
-        onClick={(e) => handleActiveTab(e)}
-      >
-        Transfer
-      </Button>
+      {panelTabs.map((tab, index) => (
+        <Button
+          key={index}
+          id={tab}
+          shape="pill"
+          size="small"
+          className="bg-transparent w-full hover:bg-zinc-800 active:bg-zinc-800"
+          onClick={(e) => handleActiveTab(e)}
+        >
+          {tab}
+        </Button>
+      ))}
     </div>
   );
 };
