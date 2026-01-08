@@ -1,9 +1,10 @@
 import React from "react";
+import CategoryPage from "./categoryPage";
 
 const Category = () => {
   return (
     <div>
-      <header className="text-lg font-bold">Category</header>
+      <CategoryPage />
     </div>
   );
 };
