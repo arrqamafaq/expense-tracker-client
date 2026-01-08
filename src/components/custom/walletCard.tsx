@@ -14,7 +14,7 @@ interface WalletCardProp {
 
 const WalletCard = ({ data }: WalletCardProp) => {
   return (
-    <div className="w-full max-w-md min-w-sm">
+    <div className="w-full max-w-87.5">
       <Card
         variant="outlined"
         clickable
@@ -25,7 +25,7 @@ const WalletCard = ({ data }: WalletCardProp) => {
           justify-between
           gap-0
           rounded-2xl
-          bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950
+          bg-linear-to-br from-zinc-900 via-zinc-800 to-zinc-950
           shadow-lg
         "
       >

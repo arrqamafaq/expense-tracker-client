@@ -8,12 +8,22 @@ export const addWalletSchema = z.object({
     .nonempty("Account Holder's name is required"),
   accountNumber: z.coerce
     .number()
-    .min(4, "Account number is required, add only last 4 digits")
-    .max(4, "Add only last 4 digits"),
-  totalMoney: z.coerce
-    .number()
-    .nonnegative("Can't be negative")
-    .min(0, "min is 0"),
+    .int("Account number must be an integer")
+    .gte(1000, "Add only last 4 digits")
+    .lte(9999, "Add only last 4 digits"),
+  totalMoney: z
+    .string()
+    .min(1, "Balance is required")
+    .refine(
+      (val) => /^\d*(\.\d+)?$/.test(val),
+      "Balance must be a valid decimal number"
+    )
+    .transform((val) => Number(val))
+    .refine((val) => val >= 0, "Can't be negative"),
 });
 
-export type AddWalletRequest = z.infer<typeof addWalletSchema>;
+// what the FORM provides - to be used in resolver
+export type AddWalletFormInput = z.input<typeof addWalletSchema>;
+
+// what you get AFTER validation
+export type AddWalletRequest = z.output<typeof addWalletSchema>;

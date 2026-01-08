@@ -36,7 +36,7 @@ const Card = ({
   return (
     <div className={combinedClass} onClick={onClick}>
       {/* subtle highlight */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/10 via-transparent to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-tr from-white/10 via-transparent to-transparent" />
       {children}
     </div>
   );
