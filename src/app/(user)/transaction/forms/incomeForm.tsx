@@ -45,33 +45,13 @@ const IncomeForm = () => {
 
         <select
           id="BankAccountId"
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
+          className="w-full text-sm px-2 py-1.5 bg-zinc-950 block border-2 border-zinc-500 text-zinc-50 rounded-md"
           {...register("BankAccountId")}
         >
-          <option
-            disabled
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          >
-            Select option
-          </option>
-          <option
-            value={"id-1"}
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          >
-            State Bank
-          </option>
-          <option
-            value={"id-2"}
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          >
-            American Bank
-          </option>
-          <option
-            value={"id-3"}
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          >
-            Swiss Bank
-          </option>
+          <option disabled>Select option</option>
+          <option value={"id-1"}>State Bank</option>
+          <option value={"id-2"}>American Bank</option>
+          <option value={"id-3"}>Swiss Bank</option>
         </select>
         {errors.BankAccountId?.message && (
           <p className="text-xs p-1 text-red-500">
