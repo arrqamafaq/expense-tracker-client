@@ -1,0 +1,57 @@
+import Link from "next/link";
+import {
+  IconCategory,
+  IconLayoutDashboardFilled,
+  IconLogin,
+  IconMoneybag,
+  IconNavigationDollar,
+  IconWallet,
+  type IconProps,
+} from "@tabler/icons-react";
+
+const navItems: NavItemProp[] = [
+  { title: "DashBoard", href: "dashboard", icon: IconLayoutDashboardFilled },
+  { title: "Wallet", href: "wallet", icon: IconWallet },
+  { title: "Categories", href: "category", icon: IconCategory },
+  { title: "Transaction", href: "transactions", icon: IconMoneybag },
+  { title: "Login", href: "auth/login", icon: IconLogin },
+];
+export interface NavItemProp {
+  title: string;
+  icon: React.ComponentType<IconProps>;
+  href: string;
+}
+
+interface NavItemProps {
+  item: NavItemProp;
+  className?: string;
+}
+
+const NavItem = ({ item, className }: NavItemProps) => {
+  const Icon = item.icon;
+  return (
+    <Link
+      className={`px-3 py-3 w-full text-[15px] flex items-center gap-3 hover:bg-zinc-900 rounded-lg ${className}`}
+      href={item.href}
+    >
+      <Icon size={20} />
+      {item.title}
+    </Link>
+  );
+};
+
+function NavBar() {
+  return (
+    <div className="w-full max-w-75 h-screen px-4 py-6 flex flex-col gap-3 bg-zinc-950">
+      <div className="text-xl mb-4 flex items-center gap-3">
+        <IconNavigationDollar stroke={2} />
+        <div>EXPENSE-TRACKER</div>
+      </div>
+      {navItems.map((item, index) => (
+        <NavItem key={index} item={item} />
+      ))}
+    </div>
+  );
+}
+
+export default NavBar;
