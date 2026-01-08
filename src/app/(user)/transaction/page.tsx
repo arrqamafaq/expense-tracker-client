@@ -1,4 +1,4 @@
-import React from "react";
+
 import TransactionPage from "./transactionPage";
 
 const Transaction = () => {

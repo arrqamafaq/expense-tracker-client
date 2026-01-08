@@ -13,24 +13,26 @@ interface ModalProps {
 const Modal = ({ title, children, button = false }: ModalProps) => {
   const [isActive, setActive] = useState(true);
 
-  const combinedClasses = cn(baseStyle, isActive ? "" : "hidden");
+  if (!isActive) return null;
   return (
-    <div className={combinedClasses}>
-      <div className="flex justify-baseline items-center">
-        <div className="flex-1 text-lg font-semibold">{title}</div>
-        {button ? (
-          <div className="flex justify-end ">
-            <IconX
-              size={20}
-              onClick={() => setActive(false)}
-              className=" hover:text-zinc-500 hover:scale-[.98] cursor-pointer"
-            />
-          </div>
-        ) : (
-          ""
-        )}
+    <div className="absolute inset-0 w-full h-screen bg-zinc-900/50 backdrop-blur-sm">
+      <div className={baseStyle}>
+        <div className="flex justify-baseline items-center">
+          <div className="flex-1 text-lg font-semibold">{title}</div>
+          {button ? (
+            <div className="flex justify-end ">
+              <IconX
+                size={20}
+                onClick={() => setActive(false)}
+                className=" hover:text-zinc-500 hover:scale-[.98] cursor-pointer"
+              />
+            </div>
+          ) : (
+            ""
+          )}
+        </div>
+        {children}
       </div>
-      {children}
     </div>
   );
 };

@@ -6,30 +6,34 @@ export type Tabs = "Expense" | "Income" | "Transfer" | "Loan";
 
 const panelTabs: Tabs[] = ["Expense", "Income", "Transfer", "Loan"];
 
-const TranactionPanel = ({
-  setCurrentTab,
-}: {
+interface TransactionPanelProps {
+  currentTab: string;
   setCurrentTab: (tab: Tabs) => void;
-}) => {
-  function handleActiveTab(e) {
-    // e.preventDefault();
-    setCurrentTab(e.currentTarget.id);
-  }
+}
 
+const TranactionPanel = ({
+  currentTab,
+  setCurrentTab,
+}: TransactionPanelProps) => {
   return (
     <div className="w-full p-1 flex justify-between items-center border border-gray-200-200 rounded-full mt-3 ">
-      {panelTabs.map((tab, index) => (
-        <Button
-          key={index}
-          id={tab}
-          shape="pill"
-          size="small"
-          className="bg-transparent w-full hover:bg-zinc-800 active:bg-zinc-800"
-          onClick={(e) => handleActiveTab(e)}
-        >
-          {tab}
-        </Button>
-      ))}
+      {panelTabs.map((tab, index) => {
+        const isActive = tab === currentTab;
+
+        return (
+          <Button
+            key={index}
+            variant={isActive ? "secondary" : "primary"}
+            id={tab}
+            shape="pill"
+            size="small"
+            className="w-full"
+            onClick={() => setCurrentTab(tab)}
+          >
+            {tab}
+          </Button>
+        );
+      })}
     </div>
   );
 };

@@ -22,12 +22,12 @@ const TransactionPage = () => {
       </header>
 
       <section id="sliding-cards" className="flex-1 flex gap-2 w-full h-full">
-        <div className="bg-red-500 w-[60%]">Left</div>
-        <div className="bg-amber-400 grow">Right</div>
+        <div className="w-[60%]">Left</div>
+        <div className="grow">Right</div>
       </section>
 
       {/* Modal*/}
-      {transaction ? <TransactionModal /> : ""}
+      {transaction && <TransactionModal />}
     </div>
   );
 };

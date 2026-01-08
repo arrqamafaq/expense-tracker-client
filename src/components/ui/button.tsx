@@ -6,7 +6,7 @@ const baseStyle =
   "bg-black text-white font-medium cursor-pointer ease-200 select-none w-fit h-min disabled:pointer-events-none  disabled:opacity-50  flex justify-center items-center gap-2";
 
 const variantStyles = {
-  primary: "bg-zinc-900 text-white hover:bg-zinc-700",
+  primary: "bg-zinc-950 text-white hover:bg-zinc-800",
   secondary:
     "border border-zinc-200 text-zinc-800 bg-white shadow-xs hover:bg-zinc-200",
   error: "bg-red-600 text-white hover:bg-red-700",
