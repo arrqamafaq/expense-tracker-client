@@ -4,7 +4,6 @@ import Button from "@/components/ui/button";
 import { signUp } from "@/core/services/auth/authService";
 import { SignUpRequest, SignUpSchema } from "@/schema/auth/signupSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { IconLoader } from "@tabler/icons-react";
 import Link from "next/dist/client/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
