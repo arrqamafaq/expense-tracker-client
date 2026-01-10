@@ -10,6 +10,7 @@ import {
   AddCategoryRequest,
 } from "@/schema/category/models/requestModels";
 import { AddCategorySchema } from "@/schema/category/addCategorySchema";
+import { AddCategory } from "@/core/services/category/categoryService";
 
 const CategoryForm = () => {
   const [formState, setFormState] = useState<FormStateType>({
@@ -34,10 +35,18 @@ const CategoryForm = () => {
     resolver: zodResolver(AddCategorySchema),
   });
 
-  function Submit(data: AddCategoryRequest) {
-    console.log(data);
+  async function Submit(data: AddCategoryRequest) {
     setLoading(true);
-    reset();
+    const res = await AddCategory(data);
+
+    if (res.isSuccess) {
+      setLoading(false);
+      reset();
+      setFormState({ message: res.message, isSuccess: true });
+    } else {
+      setLoading(false);
+      setFormState({ message: res.problemDetails.title, isSuccess: false });
+    }
   }
 
   return (
