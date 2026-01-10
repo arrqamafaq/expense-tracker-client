@@ -1,0 +1,16 @@
+import { api_Urls } from "@/core/constants/routes/api-urls";
+import { Result } from "@/core/utils/resultResponse";
+import { apiClient } from "@/lib/axios";
+import { AddCategoryRequest } from "@/schema/category/models/requestModels";
+import { AddCategoryResponse } from "@/schema/category/models/responseModels";
+
+export const AddCategory = async (
+  model: AddCategoryRequest
+): Promise<Result<AddCategoryResponse>> => {
+  const data = await apiClient.post<Result<AddCategoryResponse>>(
+    api_Urls.addCategory,
+    model
+  );
+
+  return data.data;
+};

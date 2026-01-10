@@ -1,5 +1,6 @@
 import { FormStateType } from "@/app/(auth)/login/loginForm";
 import Button from "@/components/ui/button";
+import { AddLoan } from "@/core/services/transaction/loanService";
 import { LoanType } from "@/enums/enums";
 import { getEnumKeyValue } from "@/lib/enumToArray";
 import { AddLoanSchema } from "@/schema/loan/addLoanSchema";
@@ -28,10 +29,18 @@ const LoanForm = () => {
     resolver: zodResolver(AddLoanSchema),
   });
 
-  function Submit(data: AddLoanRequest) {
+  async function Submit(data: AddLoanRequest) {
     setLoading(true);
-    reset();
-    console.log(data);
+    const res = await AddLoan(data);
+
+    if (res.isSuccess) {
+      setLoading(false);
+      reset();
+      setFormState({ message: res.message, isSuccess: true });
+    } else {
+      setLoading(false);
+      setFormState({ message: res.problemDetails.title, isSuccess: false });
+    }
   }
 
   return (

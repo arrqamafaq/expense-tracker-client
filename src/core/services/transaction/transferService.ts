@@ -1,0 +1,16 @@
+import { api_Urls } from "@/core/constants/routes/api-urls";
+import { Result } from "@/core/utils/resultResponse";
+import { apiClient } from "@/lib/axios";
+import { AddTransferRequest } from "@/schema/transfer/models/requestModels";
+import { AddTransferResponse } from "@/schema/transfer/models/responseModels";
+
+export const AddTransfer = async (
+  model: AddTransferRequest
+): Promise<Result<AddTransferResponse>> => {
+  const data = await apiClient.post<Result<AddTransferResponse>>(
+    api_Urls.addTransfer,
+    model
+  );
+
+  return data.data;
+};

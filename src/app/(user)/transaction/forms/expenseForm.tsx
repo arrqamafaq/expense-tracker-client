@@ -1,5 +1,6 @@
 import { FormStateType } from "@/app/(auth)/login/loginForm";
 import Button from "@/components/ui/button";
+import { AddExpense } from "@/core/services/transaction/expenseService";
 import { AddExpenseSchema } from "@/schema/expense/addExpenseSchema";
 import {
   AddExpenseFormInput,
@@ -27,10 +28,18 @@ const ExpenseForm = () => {
     resolver: zodResolver(AddExpenseSchema),
   });
 
-  function Submit(data: AddExpenseRequest) {
+  async function Submit(data: AddExpenseRequest) {
     setLoading(true);
-    reset();
-    console.log(data);
+    const res = await AddExpense(data);
+
+    if (res.isSuccess) {
+      setLoading(false);
+      reset();
+      setFormState({ message: res.message, isSuccess: true });
+    } else {
+      setLoading(false);
+      setFormState({ message: res.problemDetails.title, isSuccess: false });
+    }
   }
 
   return (

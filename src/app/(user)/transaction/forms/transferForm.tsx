@@ -1,5 +1,6 @@
 import { FormStateType } from "@/app/(auth)/login/loginForm";
 import Button from "@/components/ui/button";
+import { AddTransfer } from "@/core/services/transaction/transferService";
 import { AddTransferSchema } from "@/schema/transfer/addTransferSchema";
 import {
   AddTransferFormInput,
@@ -27,11 +28,18 @@ const TransferForm = () => {
     resolver: zodResolver(AddTransferSchema),
   });
 
-  function Submit(data: AddTransferRequest) {
-    console.log("hi");
+  async function Submit(data: AddTransferRequest) {
     setLoading(true);
-    reset();
-    console.log(data);
+    const res = await AddTransfer(data);
+
+    if (res.isSuccess) {
+      setLoading(false);
+      reset();
+      setFormState({ message: res.message, isSuccess: true });
+    } else {
+      setLoading(false);
+      setFormState({ message: res.problemDetails.title, isSuccess: false });
+    }
   }
   return (
     <form

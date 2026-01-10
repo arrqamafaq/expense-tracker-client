@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { FormStateType } from "@/app/(auth)/login/loginForm";
 
 import {
@@ -18,8 +17,6 @@ const WalletForm = () => {
     isSuccess: false,
   });
   const [isLoading, setLoading] = useState<boolean>(false);
-
-  const router = useRouter();
 
   const {
     register,

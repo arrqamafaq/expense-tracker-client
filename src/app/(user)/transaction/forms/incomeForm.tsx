@@ -1,5 +1,6 @@
 import { FormStateType } from "@/app/(auth)/login/loginForm";
 import Button from "@/components/ui/button";
+import { AddIncome } from "@/core/services/transaction/incomeService";
 import { AddIncomeSchema } from "@/schema/income/addIncomeSchema";
 import {
   AddIncomeFormInput,
@@ -8,7 +9,6 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { boolean, success } from "zod";
 
 const IncomeForm = () => {
   const [formState, setFormState] = useState<FormStateType>({
@@ -27,10 +27,18 @@ const IncomeForm = () => {
     resolver: zodResolver(AddIncomeSchema),
   });
 
-  function Submit(data: AddIncomeRequest) {
+  async function Submit(data: AddIncomeRequest) {
     setLoading(true);
-    reset();
-    console.log(data);
+    const res = await AddIncome(data);
+
+    if (res.isSuccess) {
+      setLoading(false);
+      reset();
+      setFormState({ message: res.message, isSuccess: true });
+    } else {
+      setLoading(false);
+      setFormState({ message: res.problemDetails.title, isSuccess: false });
+    }
   }
 
   return (
