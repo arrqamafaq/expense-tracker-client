@@ -1,0 +1,56 @@
+<svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="grad1" cx="30%" cy="30%">
+      <stop offset="0%" style="stop-color:#2a2a2a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0a0a0a;stop-opacity:1" />
+    </radialGradient>
+    
+    <radialGradient id="grad2" cx="70%" cy="70%">
+      <stop offset="0%" style="stop-color:#1f1f1f;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#000000;stop-opacity:1" />
+    </radialGradient>
+    
+    <linearGradient id="sheen1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4a4a4a;stop-opacity:0.4" />
+      <stop offset="50%" style="stop-color:#2a2a2a;stop-opacity:0.6" />
+      <stop offset="100%" style="stop-color:#1a1a1a;stop-opacity:0.3" />
+    </linearGradient>
+    
+    <linearGradient id="sheen2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#3a3a3a;stop-opacity:0.5" />
+      <stop offset="50%" style="stop-color:#1a1a1a;stop-opacity:0.7" />
+      <stop offset="100%" style="stop-color:#0a0a0a;stop-opacity:0.4" />
+    </linearGradient>
+    
+    <filter id="blur">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" />
+    </filter>
+  </defs>
+  
+  <!-- Base background -->
+  <rect width="1920" height="1080" fill="#000000"/>
+  
+  <!-- Gradient layers -->
+  <rect width="1920" height="1080" fill="url(#grad1)"/>
+  <rect width="1920" height="1080" fill="url(#grad2)" opacity="0.6"/>
+  
+  <!-- Geometric shapes -->
+  <!-- Top right curved element -->
+  <path d="M 1920 0 L 1920 600 Q 1700 400 1400 350 Q 1100 300 900 450 L 1920 450 Z" 
+        fill="url(#sheen1)" opacity="0.15"/>
+  
+  <!-- Bottom left curved element -->
+  <path d="M 0 1080 L 0 480 Q 220 680 520 730 Q 820 780 1020 630 L 0 630 Z" 
+        fill="url(#sheen2)" opacity="0.15"/>
+  
+  <!-- Subtle accent shapes -->
+  <ellipse cx="1600" cy="200" rx="400" ry="350" fill="#1a1a1a" opacity="0.3" filter="url(#blur)"/>
+  <ellipse cx="320" cy="880" rx="350" ry="300" fill="#1f1f1f" opacity="0.3" filter="url(#blur)"/>
+  
+  <!-- Diagonal gradient overlay -->
+  <path d="M 1920 0 L 1200 0 L 0 800 L 0 1080 L 720 1080 L 1920 280 Z" 
+        fill="url(#sheen1)" opacity="0.08"/>
+  
+  <!-- Subtle noise texture effect -->
+  <rect width="1920" height="1080" fill="url(#grad1)" opacity="0.03"/>
+</svg>

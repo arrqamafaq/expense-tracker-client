@@ -1,4 +1,4 @@
-import { FormStateType } from "@/app/auth/login/loginForm";
+import { FormStateType } from "@/app/(auth)/login/loginForm";
 import Button from "@/components/ui/button";
 import { AddIncomeSchema } from "@/schema/income/addIncomeSchema";
 import {

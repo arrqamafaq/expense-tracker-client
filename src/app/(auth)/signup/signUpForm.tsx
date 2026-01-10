@@ -1,20 +1,20 @@
 "use client";
 
 import Button from "@/components/ui/button";
-import { signIn } from "@/core/services/auth/authService";
-import { SignInRequest, SignInSchema } from "@/schema/auth/signinSchema";
+import { signUp } from "@/core/services/auth/authService";
+import { SignUpRequest, SignUpSchema } from "@/schema/auth/signupSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import Link from "next/dist/client/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-export interface FormStateType {
+interface FormStateType {
   message: string;
   isSuccess: boolean;
 }
 
-const LoginForm = () => {
+const SignUpForm = () => {
   const [formState, setFormState] = useState<FormStateType>({
     message: "",
     isSuccess: false,
@@ -27,13 +27,26 @@ const LoginForm = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<SignInRequest>({
-    resolver: zodResolver(SignInSchema),
+  } = useForm<SignUpRequest>({
+    resolver: zodResolver(SignUpSchema),
   });
 
-  const submit = async (model: SignInRequest) => {
+  const submit = async (model: SignUpRequest) => {
     setLoading(true);
-    const res = await signIn(model);
+    console.log(model);
+
+    if (model.password !== model.confirmPassword) {
+      setLoading(false);
+
+      setFormState({
+        ...formState,
+        message: "Password doesnot match",
+        isSuccess: false,
+      });
+      return;
+    }
+
+    const res = await signUp(model);
 
     if (res.isSuccess) {
       setFormState({
@@ -41,10 +54,7 @@ const LoginForm = () => {
         message: res.message,
         isSuccess: res.isSuccess,
       });
-
-      //handle with cookies
-      localStorage.setItem("expenseTrackerAuthToken", res.data.token);
-      router.push("dashboard");
+      router.push("login");
       setLoading(false);
     } else {
       setFormState({
@@ -59,7 +69,7 @@ const LoginForm = () => {
   return (
     <form
       onSubmit={handleSubmit(submit)}
-      className="bg-zinc-900 w-full max-w-sm p-6 rounded-md flex flex-col gap-8 items-center justify-center"
+      className="w-full max-w-sm p-6 rounded-md flex flex-col gap-8 items-center justify-center"
     >
       <div className="w-full">
         <label className="block mb-2 text-base" htmlFor="email">
@@ -82,6 +92,7 @@ const LoginForm = () => {
           Password
         </label>
         <input
+          id="password"
           type="text"
           placeholder="password"
           className="w-full text-sm px-4 py-2.5 bg-transparent block border border-zinc-500 text-zinc-50 rounded-md"
@@ -94,22 +105,46 @@ const LoginForm = () => {
         )}
       </div>
 
+      <div className="w-full">
+        <label className="block mb-2 text-base" htmlFor="confirmPassword">
+          Confirm Password
+        </label>
+        <input
+          id="confirmPassword"
+          type="text"
+          placeholder="confirm password"
+          className="w-full text-sm px-4 py-2.5 bg-transparent block border border-zinc-500 text-zinc-50 rounded-md"
+          {...register("confirmPassword")}
+        />
+        {errors.confirmPassword?.message && (
+          <p className="text-sm mt-2 text-red-500">
+            {errors.confirmPassword?.message}
+          </p>
+        )}
+      </div>
+
       {/* <button
         type="submit"
         disabled={isLoading}
-        className="w-full px-4 py-2 rounded-xl hover:bg-zinc-700 bg-zinc-800 mt-4 flex justify-center items-center gap-2"
+        className="w-full px-4 py-2.5 bg-zinc-800 mt-4 flex justify-center items-center gap-2 hover:bg-zinc-700"
       >
         {isLoading && <IconLoader size={16} />}
-        Login
+        Sign Up
       </button> */}
 
-      <Button isLoading={isLoading}>Login</Button>
+      <Button
+        isLoading={isLoading}
+        size="regular"
+        className="w-full border border-zinc-800"
+      >
+        Sign Up
+      </Button>
 
       <div className="w-full flex flex-col items-center justify-center gap-4">
-        <Link href="signup" className="text-sm text-blue-500 block">
-          Create Account? SignUp
+        <Link href="login" className="text-sm text-blue-500 block">
+          Already have an Account? Login
         </Link>
-        <Link href="forget-password" className="text-sm text-blue-500 block">
+        <Link href="forget-password" className="text-sm text-blue-500">
           Forgot Password?
         </Link>
       </div>
@@ -132,4 +167,4 @@ const LoginForm = () => {
   );
 };
 
-export default LoginForm;
+export default SignUpForm;

@@ -15,7 +15,7 @@ const variantStyles = {
 
 const sizeStyles = {
   small: "py-1.5 px-4 text-sm [&_svg]:size-[0.95rem]",
-  regular: " py-2 px-5 text-base [&_svg]:size-[1rem]",
+  regular: " py-2.5 px-5 text-sm [&_svg]:size-[1rem]",
   large: "py-3 px-6 text-base [&_svg]:size-[1.25rem]",
 };
 
