@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { FormStateType } from "@/app/(auth)/login/loginForm";
 import Button from "@/components/ui/button";
 import {
@@ -19,8 +18,6 @@ const CategoryForm = () => {
   });
 
   const [isLoading, setLoading] = useState<boolean>(false);
-
-  const router = useRouter();
 
   const {
     register,

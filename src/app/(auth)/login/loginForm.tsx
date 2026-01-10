@@ -1,6 +1,7 @@
 "use client";
 
 import Button from "@/components/ui/button";
+import { authToken } from "@/core/constants/routes/storage-names";
 import { signIn } from "@/core/services/auth/authService";
 import { SignInRequest, SignInSchema } from "@/schema/auth/signinSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -43,7 +44,7 @@ const LoginForm = () => {
       });
 
       //handle with cookies
-      localStorage.setItem("expenseTrackerAuthToken", res.data.token);
+      localStorage.setItem(authToken, res.data.token);
       router.push("dashboard");
       setLoading(false);
     } else {
