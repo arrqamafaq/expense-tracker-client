@@ -14,3 +14,13 @@ export const AddCategory = async (
 
   return data.data;
 };
+
+export const GetAllCategories = async (): Promise<
+  Result<AddCategoryResponse[]>
+> => {
+  const data = await apiClient.get<Result<AddCategoryResponse[]>>(
+    api_Urls.addCategory
+  );
+
+  return data.data;
+};

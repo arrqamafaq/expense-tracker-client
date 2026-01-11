@@ -7,6 +7,7 @@ export const AddExpenseSchema = z.object({
     .string()
     .trim()
     .nonempty("Category to add expense to is required"),
+  bankAccountId: z.string().trim().nonempty("Wallet to spend from is required"),
   amount: z
     .string()
     .min(1, "Amount is required")

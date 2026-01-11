@@ -1,6 +1,7 @@
 import { FormStateType } from "@/app/(auth)/login/loginForm";
 import Button from "@/components/ui/button";
 import { AddLoan } from "@/core/services/transaction/loanService";
+import { GetWallets } from "@/core/services/wallet/walletService";
 import { LoanType } from "@/enums/enums";
 import { getEnumKeyValue } from "@/lib/enumToArray";
 import { AddLoanSchema } from "@/schema/loan/addLoanSchema";
@@ -8,8 +9,9 @@ import {
   AddLoanFormInput,
   AddLoanRequest,
 } from "@/schema/loan/models/requestModels";
+import { AddWalletResponse } from "@/schema/wallet/models/responseModels";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 const LoanForm = () => {
@@ -19,6 +21,20 @@ const LoanForm = () => {
   });
 
   const [isLoading, setLoading] = useState<boolean>(false);
+
+  const [wallets, setWallets] = useState<AddWalletResponse[]>([]);
+
+  useEffect(() => {
+    const fetchWallets = async () => {
+      const data = await GetWallets();
+
+      if (data.isSuccess) {
+        setWallets(data.data);
+      }
+    };
+
+    fetchWallets();
+  }, []);
 
   const {
     register,
@@ -31,7 +47,21 @@ const LoanForm = () => {
 
   async function Submit(data: AddLoanRequest) {
     setLoading(true);
-    const res = await AddLoan(data);
+
+    const formData = new FormData();
+    formData.append("amount", data.amount.toString());
+    formData.append("bankAccountId", data.bankAccountId.toString());
+    formData.append("fullName", data.fullName.toString());
+    formData.append(
+      "dueDate",
+      data.dueDate ? new Date(data.dueDate).toISOString() : ""
+    );
+    formData.append("loanDate", new Date(data.loanDate).toISOString());
+    formData.append("loanType", data.loanType.toString());
+    formData.append("notes", data.notes?.toString() || "");
+    formData.append("attachmentFile", data.attachmentFile);
+
+    const res = await AddLoan(formData);
 
     if (res.isSuccess) {
       setLoading(false);
@@ -55,33 +85,15 @@ const LoanForm = () => {
 
         <select
           id="bankAccountId"
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
+          className="w-full text-sm px-2 py-1.5 bg-zinc-950 block border-2 border-zinc-500 text-zinc-50 rounded-md"
           {...register("bankAccountId")}
         >
-          <option
-            disabled
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          >
-            Select option
-          </option>
-          <option
-            value={"id-1"}
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          >
-            State Bank
-          </option>
-          <option
-            value={"id-2"}
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          >
-            American Bank
-          </option>
-          <option
-            value={"id-3"}
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          >
-            Swiss Bank
-          </option>
+          {/* <option disabled>Select option</option> */}
+          {wallets.map((item, index) => (
+            <option value={item.id} key={index}>
+              {item.bankName} (**** {item.accountNumber})
+            </option>
+          ))}
         </select>
         {errors.bankAccountId?.message && (
           <p className="text-xs p-1 text-red-500">

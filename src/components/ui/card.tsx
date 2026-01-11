@@ -1,7 +1,6 @@
 import { cn } from "@/lib/cn";
 
-const baseStyle =
-  "relative w-full aspect-[1.586/1] rounded-2xl p-6 text-white shadow-lg overflow-hidden";
+const baseStyle = "w-full rounded-2xl p-2 text-white shadow-lg overflow-hidden";
 
 const variantStyles = {
   default: "bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950",
@@ -12,7 +11,7 @@ const variantStyles = {
 
 interface CardProps {
   children: React.ReactNode;
-  variant: "default" | "outlined" | "ghost";
+  variant?: "default" | "outlined" | "ghost";
   onClick?: () => void;
   clickable?: boolean;
   className?: string;

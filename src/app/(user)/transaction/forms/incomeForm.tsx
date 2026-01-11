@@ -1,13 +1,15 @@
 import { FormStateType } from "@/app/(auth)/login/loginForm";
 import Button from "@/components/ui/button";
 import { AddIncome } from "@/core/services/transaction/incomeService";
+import { GetWallets } from "@/core/services/wallet/walletService";
 import { AddIncomeSchema } from "@/schema/income/addIncomeSchema";
 import {
   AddIncomeFormInput,
   AddIncomeRequest,
 } from "@/schema/income/models/requestModels";
+import { AddWalletResponse } from "@/schema/wallet/models/responseModels";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 const IncomeForm = () => {
@@ -15,6 +17,19 @@ const IncomeForm = () => {
     isSuccess: false,
     message: "",
   });
+  const [wallets, setWallets] = useState<AddWalletResponse[]>([]);
+
+  useEffect(() => {
+    const fetchWallets = async () => {
+      const data = await GetWallets();
+
+      if (data.isSuccess) {
+        setWallets(data.data);
+      }
+    };
+
+    fetchWallets();
+  }, []);
 
   const [isLoading, setLoading] = useState<boolean>(false);
 
@@ -56,10 +71,12 @@ const IncomeForm = () => {
           className="w-full text-sm px-2 py-1.5 bg-zinc-950 block border-2 border-zinc-500 text-zinc-50 rounded-md"
           {...register("BankAccountId")}
         >
-          <option disabled>Select option</option>
-          <option value={"id-1"}>State Bank</option>
-          <option value={"id-2"}>American Bank</option>
-          <option value={"id-3"}>Swiss Bank</option>
+          {/* <option disabled>Select option</option> */}
+          {wallets.map((item, index) => (
+            <option value={item.id} key={index}>
+              {item.bankName} (**** **** **** {item.accountNumber})
+            </option>
+          ))}
         </select>
         {errors.BankAccountId?.message && (
           <p className="text-xs p-1 text-red-500">

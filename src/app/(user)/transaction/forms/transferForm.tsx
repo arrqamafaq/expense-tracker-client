@@ -1,14 +1,16 @@
 import { FormStateType } from "@/app/(auth)/login/loginForm";
 import Button from "@/components/ui/button";
 import { AddTransfer } from "@/core/services/transaction/transferService";
+import { GetWallets } from "@/core/services/wallet/walletService";
 import { AddTransferSchema } from "@/schema/transfer/addTransferSchema";
 import {
   AddTransferFormInput,
   AddTransferRequest,
 } from "@/schema/transfer/models/requestModels";
+import { AddWalletResponse } from "@/schema/wallet/models/responseModels";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 const TransferForm = () => {
@@ -16,6 +18,19 @@ const TransferForm = () => {
     isSuccess: false,
     message: "",
   });
+  const [wallets, setWallets] = useState<AddWalletResponse[]>([]);
+
+  useEffect(() => {
+    const fetchWallets = async () => {
+      const data = await GetWallets();
+
+      if (data.isSuccess) {
+        setWallets(data.data);
+      }
+    };
+
+    fetchWallets();
+  }, []);
 
   const [isLoading, setLoading] = useState<boolean>(false);
 
@@ -30,6 +45,15 @@ const TransferForm = () => {
 
   async function Submit(data: AddTransferRequest) {
     setLoading(true);
+    if (data.fromId === data.toId) {
+      setFormState({
+        message: "can't transfer to same account",
+        isSuccess: false,
+      });
+      setLoading(false);
+      return;
+    }
+
     const res = await AddTransfer(data);
 
     if (res.isSuccess) {
@@ -60,9 +84,11 @@ const TransferForm = () => {
             <option disabled value="">
               Select option
             </option>
-            <option value={"id-1"}>State Bank</option>
-            <option value={"id-2"}>American Bank</option>
-            <option value={"id-3"}>Swiss Bank</option>
+            {wallets.map((item, index) => (
+              <option value={item.id} key={index}>
+                {item.bankName} (**** {item.accountNumber})
+              </option>
+            ))}
           </select>
           {errors.fromId?.message && (
             <p className="text-xs p-1 text-red-500">{errors.fromId?.message}</p>
@@ -81,9 +107,11 @@ const TransferForm = () => {
             <option disabled value="">
               Select option
             </option>
-            <option value={"id-1"}>State Bank</option>
-            <option value={"id-2"}>American Bank</option>
-            <option value={"id-3"}>Swiss Bank</option>
+            {wallets.map((item, index) => (
+              <option value={item.id} key={index}>
+                {item.bankName} (**** {item.accountNumber})
+              </option>
+            ))}
           </select>
           {errors.toId?.message && (
             <p className="text-xs p-1 text-red-500">{errors.toId?.message}</p>

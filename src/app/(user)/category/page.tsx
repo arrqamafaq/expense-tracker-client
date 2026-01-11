@@ -3,7 +3,7 @@ import CategoryPage from "./categoryPage";
 
 const Category = () => {
   return (
-    <div>
+    <div className="h-full">
       <CategoryPage />
     </div>
   );

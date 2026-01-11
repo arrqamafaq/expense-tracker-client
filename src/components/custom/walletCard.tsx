@@ -1,15 +1,16 @@
 import { IconNavigationDollar } from "@tabler/icons-react";
 import Card from "../ui/card";
+import { AddWalletResponse } from "@/schema/wallet/models/responseModels";
 
-export interface WalletCardType {
-  bankName: string;
-  accountHoldersName: string;
-  accountNumber: string;
-  currentBalance: string;
-}
+// export interface WalletCardType {
+//   bankName: string;
+//   accountHoldersName: string;
+//   accountNumber: string;
+//   currentBalance: string;
+// }
 
 interface WalletCardProp {
-  data: WalletCardType;
+  data: AddWalletResponse;
 }
 
 const WalletCard = ({ data }: WalletCardProp) => {
@@ -51,12 +52,12 @@ const WalletCard = ({ data }: WalletCardProp) => {
         <div className="flex w-full items-end justify-between">
           <div>
             <p className="text-xs text-zinc-400">Card Holder</p>
-            <p className="text-sm tracking-wide">{data.accountHoldersName}</p>
+            <p className="text-sm tracking-wide">{data.accountHolderName}</p>
           </div>
 
           <div className="text-right">
             <p className="text-xs text-zinc-400">Balance</p>
-            <p className="text-lg font-medium">{data.currentBalance} USD</p>
+            <p className="text-lg font-medium">{data.totalMoney} USD</p>
           </div>
         </div>
 

@@ -14,3 +14,11 @@ export const AddWallet = async (
 
   return data.data;
 };
+
+export const GetWallets = async (): Promise<Result<AddWalletResponse[]>> => {
+  const res = await apiClient.get<Result<AddWalletResponse[]>>(
+    api_Urls.addWallet
+  );
+
+  return res.data;
+};
