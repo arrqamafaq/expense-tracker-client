@@ -7,7 +7,7 @@ export interface Result<T> {
 }
 
 export interface ProblemDetails {
-  details: string;
+  detail: string;
   instance: string;
   type: string;
   title: string;
