@@ -43,8 +43,6 @@ const LoginForm = () => {
         isSuccess: res.isSuccess,
       });
 
-      //handle with cookies
-      localStorage.setItem(authToken, res.data.token);
       router.push("dashboard");
       setLoading(false);
     } else {
