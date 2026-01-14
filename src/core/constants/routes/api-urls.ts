@@ -8,4 +8,5 @@ export const api_Urls = {
   addExpense: "api/expense",
   addTransfer: "api/transfer",
   addLoan: "api/loan",
+  getTransactions: "api/transactions",
 };

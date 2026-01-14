@@ -3,6 +3,7 @@ import { Result } from "@/core/utils/resultResponse";
 import { apiClient } from "@/lib/axios";
 import { AddTransferRequest } from "@/schema/transfer/models/requestModels";
 import { AddTransferResponse } from "@/schema/transfer/models/responseModels";
+import { ParamsProp } from "./transactionService";
 
 export const AddTransfer = async (
   model: AddTransferRequest
@@ -11,6 +12,18 @@ export const AddTransfer = async (
     api_Urls.addTransfer,
     model
   );
+
+  return data.data;
+};
+
+export const GetAllTransfers = async ({
+  params,
+}: ParamsProp): Promise<Result<AddTransferResponse[]>> => {
+  const route =
+    api_Urls.addExpense +
+    `/?orderType=${params.orderType}&?orderFilter=${params.orderFilter}`;
+  console.log(route);
+  const data = await apiClient.get<Result<AddTransferResponse[]>>(route);
 
   return data.data;
 };

@@ -1,16 +1,89 @@
 "use client";
 
 import TransactionModal from "@/components/custom/transactionModal";
+import GetExpensesPage from "@/components/pages/expense";
+import GetIncomesPage from "@/components/pages/income";
+import GetLoansPage from "@/components/pages/loan";
+import GetTransactionsPage from "@/components/pages/transactions";
+import GetTransfersPage from "@/components/pages/transfer";
 import Button from "@/components/ui/button";
-import React, { useState } from "react";
+import { TransactionType } from "@/enums/enums";
+import { getEnumKeyValue } from "@/lib/enumToArray";
+import { useState } from "react";
 
 const TransactionPage = () => {
   const [transaction, setTransaction] = useState<boolean>(false);
+  const [filter, setFilter] = useState<TransactionType>(TransactionType.All);
+
+  console.log(filter);
 
   function handleTransaction() {
     setTransaction(!transaction);
     console.log(transaction);
   }
+
+  // const transactions: TransactionBasicResponse[] = [
+  //   {
+  //     amount: 2500,
+  //     type: TransactionType.Loan,
+  //     date: new Date("2025-01-01"),
+  //     category: "Salary",
+  //   },
+  //   {
+  //     amount: 150,
+  //     type: TransactionType.Expense,
+  //     date: new Date("2025-01-02"),
+  //     category: "Groceries",
+  //   },
+  //   {
+  //     amount: 75,
+  //     type: TransactionType.Expense,
+  //     date: new Date("2025-01-03"),
+  //     category: "Transport",
+  //   },
+  //   {
+  //     amount: 200,
+  //     type: TransactionType.Expense,
+  //     date: new Date("2025-01-04"),
+  //     category: "Utilities",
+  //   },
+  //   {
+  //     amount: 500,
+  //     type: TransactionType.Loan,
+  //     date: new Date("2025-01-05"),
+  //     category: "Freelance",
+  //   },
+  //   {
+  //     amount: 60,
+  //     type: TransactionType.Income,
+  //     date: new Date("2025-01-07"),
+  //     category: "Entertainment",
+  //   },
+  //   {
+  //     amount: 120,
+  //     type: TransactionType.Transfer,
+  //     date: new Date("2025-01-07"),
+  //     category: "Dining",
+  //   },
+  //   {
+  //     amount: 300,
+  //     type: TransactionType.Loan,
+  //     date: new Date("2025-01-08"),
+  //     category: "Bonus",
+  //   },
+  //   {
+  //     amount: 90,
+  //     type: TransactionType.Expense,
+  //     date: new Date("2025-01-09"),
+  //     category: "Shopping",
+  //   },
+  //   {
+  //     amount: 45,
+  //     type: TransactionType.Transfer,
+  //     date: new Date("2025-01-09"),
+  //     category: "Subscriptions",
+  //   },
+  // ];
 
   return (
     <div className="flex flex-col h-full">
@@ -22,7 +95,38 @@ const TransactionPage = () => {
       </header>
 
       <section id="sliding-cards" className="flex-1 flex gap-2 w-full h-full">
-        <div className="w-[60%]">Left</div>
+        <div className="w-[60%] flex flex-col gap-4">
+          {/* <GroupedTransactions transaction={transaction} /> */}
+          <div className="flex gap-2">
+            {getEnumKeyValue(TransactionType)
+              .map((item, index) => (
+                <Button
+                  key={index}
+                  id={item.key}
+                  className="bg-zinc-800"
+                  onClick={() => setFilter(item.key)}
+                >
+                  {item.value as string}
+                </Button>
+              ))
+              .reverse()}
+          </div>
+          <div>
+            {filter == TransactionType.Expense ? (
+              <GetExpensesPage />
+            ) : filter == TransactionType.Income ? (
+              <GetIncomesPage />
+            ) : filter == TransactionType.Loan ? (
+              <GetLoansPage />
+            ) : filter == TransactionType.Transfer ? (
+              <GetTransfersPage />
+            ) : filter == TransactionType.All ? (
+              <GetTransactionsPage />
+            ) : (
+              <GetTransactionsPage />
+            )}
+          </div>
+        </div>
         <div className="grow">Right</div>
       </section>
 

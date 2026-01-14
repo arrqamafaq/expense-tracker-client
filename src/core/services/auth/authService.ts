@@ -54,8 +54,9 @@ export const refreshAccessToken = async () => {
     console.log("Res ref token:" + tokens.refreshToken);
     localStorage.setItem(authToken, tokens.accessToken);
     localStorage.setItem(refToken, tokens.refreshToken);
+    return tokens.accessToken;
   }
-  console.log("Response:", res);
 
-  return tokens.accessToken;
+  console.log("Response:", res);
+  return null;
 };
