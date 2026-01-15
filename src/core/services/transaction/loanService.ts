@@ -20,7 +20,7 @@ export const getAllLoans = async ({
   params,
 }: ParamsProp): Promise<Result<AddLoanResponse[]>> => {
   const route =
-    api_Urls.addExpense +
+    api_Urls.addLoan +
     `/?orderType=${params.orderType}&?orderFilter=${params.orderFilter}`;
   console.log(route);
   const data = await apiClient.get<Result<AddLoanResponse[]>>(route);

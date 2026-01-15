@@ -1,13 +1,11 @@
 "use client";
 
-import { TransactionBasicResponse } from "@/schema/transaction/models/responseModels";
 import { useEffect, useState } from "react";
-import TransactionCard from "../custom/transactionCard";
-import { GetAllTransactions } from "@/core/services/transaction/transactionService";
 import { AddTransferResponse } from "@/schema/transfer/models/responseModels";
 import { GetAllTransfers } from "@/core/services/transaction/transferService";
 import { useSearchParams } from "next/navigation";
 import { GetTransactionSortFilter } from "@/schema/transaction/models/requestModels";
+import TransferCard from "../custom/transferCard";
 
 const GetTransfersPage = () => {
   const [transfers, setTransfers] = useState<AddTransferResponse[]>([]);
@@ -28,9 +26,9 @@ const GetTransfersPage = () => {
   }, []);
 
   return (
-    <div>
+    <div className="flex flex-col gap-3">
       {transfers.map((item, index) => (
-        <TransactionCard key={index} transaction={item} />
+        <TransferCard key={index} transfer={item} />
       ))}
     </div>
   );

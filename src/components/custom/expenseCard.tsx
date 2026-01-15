@@ -1,12 +1,10 @@
-import { TransactionType } from "@/enums/enums";
 import { AddExpenseResponse } from "@/schema/expense/models/responseModels";
-import { AddIncomeResponse } from "@/schema/income/models/responseModels";
 import { IconDotsVertical } from "@tabler/icons-react";
 
 const ExpenseCard = ({ expense }: { expense: AddExpenseResponse }) => {
   return (
     <div className="w-full flex items-center justify-between gap-4 px-6 py-2 rounded-2xl bg-zinc-900 hover:bg-zinc-800">
-      <div className="flex p-2 rounded-b-full items-center justify-center rounded-full bg-zinc-800  text-xl">
+      <div className="flex w-11 h-11 rounded-b-full items-center justify-center rounded-full bg-zinc-800  text-base">
         🍿
       </div>
       <div className="flex-1">

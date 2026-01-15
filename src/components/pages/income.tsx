@@ -27,7 +27,7 @@ const GetIncomesPage = () => {
   }, []);
 
   return (
-    <div>
+    <div className="flex flex-col gap-3">
       {incomes.map((item, index) => (
         <IncomeCard key={index} income={item} />
       ))}

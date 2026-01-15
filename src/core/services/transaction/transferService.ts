@@ -20,7 +20,7 @@ export const GetAllTransfers = async ({
   params,
 }: ParamsProp): Promise<Result<AddTransferResponse[]>> => {
   const route =
-    api_Urls.addExpense +
+    api_Urls.addTransfer +
     `/?orderType=${params.orderType}&?orderFilter=${params.orderFilter}`;
   console.log(route);
   const data = await apiClient.get<Result<AddTransferResponse[]>>(route);

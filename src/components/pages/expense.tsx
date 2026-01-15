@@ -26,7 +26,7 @@ const GetExpensesPage = () => {
   }, []);
 
   return (
-    <div>
+    <div className="flex flex-col gap-3">
       {expenses.map((item, index) => (
         <ExpenseCard key={index} expense={item} />
       ))}

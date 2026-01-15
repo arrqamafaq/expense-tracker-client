@@ -28,7 +28,7 @@ const GetTransactionsPage = () => {
   }, []);
 
   return (
-    <div>
+    <div className="flex flex-col gap-3">
       {transactions.map((item, index) => (
         <TransactionCard key={index} transaction={item} />
       ))}

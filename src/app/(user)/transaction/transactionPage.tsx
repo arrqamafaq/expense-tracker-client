@@ -97,13 +97,17 @@ const TransactionPage = () => {
       <section id="sliding-cards" className="flex-1 flex gap-2 w-full h-full">
         <div className="w-[60%] flex flex-col gap-4">
           {/* <GroupedTransactions transaction={transaction} /> */}
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             {getEnumKeyValue(TransactionType)
               .map((item, index) => (
                 <Button
                   key={index}
                   id={item.key}
-                  className="bg-zinc-800"
+                  className={`hover:bg-slate-100 ${
+                    filter == item.key
+                      ? "bg-slate-100 text-zinc-800"
+                      : "bg-zinc-800 "
+                  } `}
                   onClick={() => setFilter(item.key)}
                 >
                   {item.value as string}
@@ -127,7 +131,12 @@ const TransactionPage = () => {
             )}
           </div>
         </div>
-        <div className="grow">Right</div>
+        <div className="grow">
+          <div>
+            
+          </div>
+          {/* <div>SubscriptionComponent</div> */}
+        </div>
       </section>
 
       {/* Modal*/}

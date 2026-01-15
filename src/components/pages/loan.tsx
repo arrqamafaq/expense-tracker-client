@@ -26,7 +26,7 @@ const GetLoansPage = () => {
   }, []);
 
   return (
-    <div>
+    <div className="flex flex-col gap-3">
       {loans.map((item, index) => (
         <LoanCard key={index} loan={item} />
       ))}
