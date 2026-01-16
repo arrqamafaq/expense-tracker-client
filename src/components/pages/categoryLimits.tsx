@@ -18,7 +18,7 @@ const CategoryLimits = () => {
   }, []);
 
   return (
-    <div>
+    <div className="flex flex-col gap-2">
       {categories.map((category, index) => (
         <CategoryLimitCard key={index} category={category} />
       ))}

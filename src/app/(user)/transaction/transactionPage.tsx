@@ -95,7 +95,7 @@ const TransactionPage = () => {
         </Button>
       </header>
 
-      <section id="sliding-cards" className="flex-1 flex gap-2 w-full h-full">
+      <section id="sliding-cards" className="flex-1 flex gap-8 w-full h-full">
         <div className="w-[60%] flex flex-col gap-4">
           {/* <GroupedTransactions transaction={transaction} /> */}
           <div className="flex gap-2 flex-wrap">
@@ -133,6 +133,9 @@ const TransactionPage = () => {
           </div>
         </div>
         <div className="grow">
+          <div className="mb-4 text-base font-semibold py-2">
+            Category Limits
+          </div>
           <CategoryLimits />
         </div>
       </section>
