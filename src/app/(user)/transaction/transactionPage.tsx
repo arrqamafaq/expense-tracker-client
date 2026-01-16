@@ -1,6 +1,7 @@
 "use client";
 
 import TransactionModal from "@/components/custom/transactionModal";
+import CategoryLimits from "@/components/pages/categoryLimits";
 import GetExpensesPage from "@/components/pages/expense";
 import GetIncomesPage from "@/components/pages/income";
 import GetLoansPage from "@/components/pages/loan";
@@ -132,10 +133,7 @@ const TransactionPage = () => {
           </div>
         </div>
         <div className="grow">
-          <div>
-            
-          </div>
-          {/* <div>SubscriptionComponent</div> */}
+          <CategoryLimits />
         </div>
       </section>
 

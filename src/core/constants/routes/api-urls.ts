@@ -3,6 +3,7 @@ export const api_Urls = {
   signup: "api/auth/signup",
   refresh: "api/auth/refresh",
   addCategory: "api/category",
+  categoryWithLimit: "api/category/with-limits",
   addWallet: "api/wallet",
   addIncome: "api/income",
   addExpense: "api/expense",

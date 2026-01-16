@@ -2,7 +2,7 @@ import { api_Urls } from "@/core/constants/routes/api-urls";
 import { Result } from "@/core/utils/resultResponse";
 import { apiClient } from "@/lib/axios";
 import { AddCategoryRequest } from "@/schema/category/models/requestModels";
-import { AddCategoryResponse } from "@/schema/category/models/responseModels";
+import { AddCategoryResponse, CategoryLimitResponse } from "@/schema/category/models/responseModels";
 
 export const AddCategory = async (
   model: AddCategoryRequest
@@ -20,6 +20,16 @@ export const GetAllCategories = async (): Promise<
 > => {
   const data = await apiClient.get<Result<AddCategoryResponse[]>>(
     api_Urls.addCategory
+  );
+
+  return data.data;
+};
+
+export const GetCategoriesWithLimits = async (): Promise<
+  Result<CategoryLimitResponse[]>
+> => {
+  const data = await apiClient.get<Result<CategoryLimitResponse[]>>(
+    api_Urls.categoryWithLimit
   );
 
   return data.data;
