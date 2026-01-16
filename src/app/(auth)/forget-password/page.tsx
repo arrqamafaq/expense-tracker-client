@@ -1,18 +1,11 @@
-import Image from "next/image";
+import ForgotPasswordPage from "./forgotPasswordPage";
 
-const ForgetPassword = () => {
+const ForgotPassword = () => {
   return (
     <div className="w-full h-screen flex items-center justify-center bg">
-      <Image
-        src="/dark_auth_background.svg"
-        alt="Background"
-        fill
-        style={{ objectFit: "cover" }}
-        priority
-        className="-z-10"
-      />
+      <ForgotPasswordPage />
     </div>
   );
 };
 
-export default ForgetPassword;
+export default ForgotPassword;

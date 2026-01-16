@@ -2,11 +2,13 @@ import { api_Urls } from "@/core/constants/routes/api-urls";
 import { authToken, refToken } from "@/core/constants/routes/storage-names";
 import { Result } from "@/core/utils/resultResponse";
 import { apiClient } from "@/lib/axios";
+import { ForgotPasswordRequest } from "@/schema/auth/forgotPassword";
 import {
   RefreshTokenResponse,
   SignInResponse,
   SignUpResponse,
 } from "@/schema/auth/models/responseModels";
+import { ResetPasswordRequest } from "@/schema/auth/resetPasswordSchema";
 import { SignInRequest } from "@/schema/auth/signinSchema";
 import { SignUpRequest } from "@/schema/auth/signupSchema";
 
@@ -59,4 +61,20 @@ export const refreshAccessToken = async () => {
 
   console.log("Response:", res);
   return null;
+};
+
+export const forgotPassword = async (model: ForgotPasswordRequest) => {
+  const data = (
+    await apiClient.post<Result<string>>(api_Urls.forgotPassword, model)
+  ).data;
+
+  return data;
+};
+
+export const resetPassword = async (model: ResetPasswordRequest) => {
+  const data = (
+    await apiClient.post<Result<string>>(api_Urls.resetPassword, model)
+  ).data;
+
+  return data;
 };

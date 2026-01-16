@@ -10,4 +10,6 @@ export const api_Urls = {
   addTransfer: "api/transfer",
   addLoan: "api/loan",
   getTransactions: "api/transactions",
+  forgotPassword: "api/auth/forgot-password",
+  resetPassword: "api/auth/reset-password",
 };

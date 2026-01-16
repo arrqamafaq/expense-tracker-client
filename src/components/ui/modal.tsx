@@ -15,7 +15,7 @@ const Modal = ({ title, children, button = false }: ModalProps) => {
 
   if (!isActive) return null;
   return (
-    <div className="absolute inset-0 w-full h-screen bg-zinc-900/50 backdrop-blur-sm">
+    <div className="absolute inset-0 w-full h-screen bg-zinc-900/50 backdrop-blur-sm z-50">
       <div className={baseStyle}>
         <div className="flex justify-baseline items-center">
           <div className="flex-1 text-lg font-semibold">{title}</div>
