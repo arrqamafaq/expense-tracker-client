@@ -30,12 +30,12 @@ const Card = ({
     clickable
       ? "cursor-pointer transition-transform hover:-translate-y-1 hover:shadow-2xl"
       : "",
-    className
+    className,
   );
   return (
     <div className={combinedClass} onClick={onClick}>
       {/* subtle highlight */}
-      <div className="pointer-events-none absolute inset-0 bg-linear-to-tr from-white/10 via-transparent to-transparent" />
+      <div className="pointer-events-none" />
       {children}
     </div>
   );

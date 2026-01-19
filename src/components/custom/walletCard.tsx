@@ -15,11 +15,12 @@ interface WalletCardProp {
 
 const WalletCard = ({ data }: WalletCardProp) => {
   return (
-    <div className="w-full max-w-87.5">
+    <div className="w-full shrink-0 max-w-sm">
       <Card
         variant="outlined"
         clickable
         className="
+          w-full
           aspect-[1.586/1]
           p-6
           items-start

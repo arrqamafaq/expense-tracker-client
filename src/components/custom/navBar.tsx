@@ -1,13 +1,20 @@
+"use client";
+
 import Link from "next/link";
 import {
   IconCategory,
   IconLayoutDashboardFilled,
+  IconLayoutSidebarInactive,
   IconLogin,
   IconMoneybag,
   IconNavigationDollar,
   IconWallet,
   type IconProps,
 } from "@tabler/icons-react";
+import useSidebarStore from "@/store/use-sidebar-store";
+import useWindowSize from "@/hooks/use-window-size";
+import { useEffect } from "react";
+import { log } from "console";
 
 const navItems: NavItemProp[] = [
   { title: "DashBoard", href: "dashboard", icon: IconLayoutDashboardFilled },
@@ -41,16 +48,30 @@ const NavItem = ({ item, className }: NavItemProps) => {
 };
 
 function NavBar() {
+  const { isOpen, close } = useSidebarStore();
+
   return (
-    <div className="w-full max-w-75 h-screen px-4 py-6 flex flex-col gap-3 bg-zinc-950">
-      <div className="text-xl mb-4 flex items-center gap-3">
-        <IconNavigationDollar stroke={2} />
-        <div>EXPENSE-TRACKER</div>
+    <>
+    {isOpen && (
+    <div className="w-full max-w-72 h-screen px-4 py-6 flex flex-col gap-3 bg-zinc-100 dark:bg-zinc-950 absolute inset-0 md:relative z-50 md:inset-auto">
+      <div className="text-sm mb-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <IconNavigationDollar stroke={2} />
+          <div>Expense Tracker</div>
+        </div>
+        <button
+          onClick={close}
+          className="p-2 rounded-md hover:bg-zinc-700 cursor-pointer"
+        >
+          <IconLayoutSidebarInactive size={16} />
+        </button>
       </div>
       {navItems.map((item, index) => (
         <NavItem key={index} item={item} />
       ))}
     </div>
+    )}
+    </>
   );
 }
 

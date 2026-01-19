@@ -5,6 +5,8 @@ import WalletModal from "@/components/custom/walletModal";
 import Button from "@/components/ui/button";
 import { GetWallets } from "@/core/services/wallet/walletService";
 import { AddWalletResponse } from "@/schema/wallet/models/responseModels";
+import useSidebarStore from "@/store/use-sidebar-store";
+import { IconLayoutSidebarInactive } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
 // const data: WalletCardType[] = [
@@ -45,6 +47,9 @@ const WalletPage = () => {
 
   const [wallets, setWallets] = useState<AddWalletResponse[]>([]);
 
+    const { open, isOpen } = useSidebarStore();
+
+
   useEffect(() => {
     const fetchWallets = async () => {
       const data = await GetWallets();
@@ -65,7 +70,17 @@ const WalletPage = () => {
   return (
     <div>
       <header className="w-full flex justify-between items-center mb-4">
+        <div className="flex items-center gap-1">
+          {!isOpen && (
+          <button
+            onClick={open}
+            className="p-2 rounded-md hover:bg-zinc-700 cursor-pointer"
+          >
+            <IconLayoutSidebarInactive size={16} />
+          </button>
+          )}
         <p className="text-xl font-bold">Wallet</p>
+        </div>
         <Button variant="secondary" size="small" onClick={openWallet}>
           Create Wallet
         </Button>
