@@ -9,9 +9,8 @@ const CategoryLimits = () => {
   useEffect(() => {
     const getCategories = async () => {
       const data = await GetCategoriesWithLimits();
-      if (data) {
+      if (data.isSuccess) {
         setCategories(data.data);
-        console.log(data.data);
       }
     };
     getCategories();

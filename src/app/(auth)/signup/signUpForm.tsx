@@ -33,7 +33,6 @@ const SignUpForm = () => {
 
   const submit = async (model: SignUpRequest) => {
     setLoading(true);
-    console.log(model);
 
     if (model.password !== model.confirmPassword) {
       setLoading(false);

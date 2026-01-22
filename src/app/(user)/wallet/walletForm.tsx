@@ -32,7 +32,6 @@ const WalletForm = () => {
   });
 
   async function Submit(data: AddWalletRequest) {
-    console.log(data);
     setLoading(true);
     const res = await AddWallet(data);
 

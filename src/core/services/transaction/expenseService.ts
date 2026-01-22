@@ -19,11 +19,10 @@ export const AddExpense = async (
 export const GetAllExpenses = async ({
   params,
 }: ParamsProp): Promise<Result<AddExpenseResponse[]>> => {
-  const route =
-    api_Urls.addExpense +
-    `/?orderType=${params.orderType}&?orderFilter=${params.orderFilter}`;
-  console.log(route);
-  const data = await apiClient.get<Result<AddExpenseResponse[]>>(route);
+  const data = await apiClient.get<Result<AddExpenseResponse[]>>(
+    api_Urls.addExpense,
+    { params }
+  );
 
   return data.data;
 };

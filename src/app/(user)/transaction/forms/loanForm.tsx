@@ -3,7 +3,7 @@ import Button from "@/components/ui/button";
 import { AddLoan } from "@/core/services/transaction/loanService";
 import { GetWallets } from "@/core/services/wallet/walletService";
 import { LoanType } from "@/enums/enums";
-import { getEnumKeyValue } from "@/lib/enumToArray";
+import { getEnumOptions } from "@/lib/enumToArray";
 import { AddLoanSchema } from "@/schema/loan/addLoanSchema";
 import {
   AddLoanFormInput,
@@ -52,14 +52,12 @@ const LoanForm = () => {
     formData.append("amount", data.amount.toString());
     formData.append("bankAccountId", data.bankAccountId.toString());
     formData.append("fullName", data.fullName.toString());
-    formData.append(
-      "dueDate",
-      data.dueDate ? new Date(data.dueDate).toISOString() : ""
-    );
+    if (data.dueDate) formData.append("dueDate", data.dueDate.toISOString());
     formData.append("loanDate", new Date(data.loanDate).toISOString());
     formData.append("loanType", data.loanType.toString());
     formData.append("notes", data.notes?.toString() || "");
-    formData.append("attachmentFile", data.attachmentFile);
+    if (data.attachmentFile)
+      formData.append("attachmentFile", data.attachmentFile);
 
     const res = await AddLoan(formData);
 
@@ -116,9 +114,9 @@ const LoanForm = () => {
               Select option
             </option>
 
-            {getEnumKeyValue(LoanType).map((type) => (
-              <option key={type.key} value={type.key}>
-                {type.value as React.ReactNode}
+            {getEnumOptions(LoanType).map((type) => (
+              <option key={type.value} value={type.value}>
+                {type.label}
               </option>
             ))}
           </select>

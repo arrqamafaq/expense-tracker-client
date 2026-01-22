@@ -11,11 +11,10 @@ export interface ParamsProp {
 export const GetAllTransactions = async ({
   params,
 }: ParamsProp): Promise<Result<TransactionBasicResponse[]>> => {
-  const route =
-    api_Urls.getTransactions +
-    `/?orderType=${params.orderType}&?orderFilter=${params.orderFilter}`;
-  console.log(route);
-  const data = await apiClient.get<Result<TransactionBasicResponse[]>>(route);
+  const data = await apiClient.get<Result<TransactionBasicResponse[]>>(
+    api_Urls.getTransactions,
+    { params }
+  );
 
   return data.data;
 };

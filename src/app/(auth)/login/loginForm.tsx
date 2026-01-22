@@ -29,7 +29,6 @@ const LoginForm = () => {
 
   function handleModal() {
     setOpen(true);
-    console.log(isOpen);
   }
 
   const {

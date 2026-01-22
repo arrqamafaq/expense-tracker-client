@@ -3,7 +3,6 @@ import { Result } from "@/core/utils/resultResponse";
 import { apiClient } from "@/lib/axios";
 import { AddLoanResponse } from "@/schema/loan/models/responseModels";
 import { ParamsProp } from "./transactionService";
-import { AddExpenseResponse } from "@/schema/expense/models/responseModels";
 
 export const AddLoan = async (
   model: FormData
@@ -19,11 +18,10 @@ export const AddLoan = async (
 export const getAllLoans = async ({
   params,
 }: ParamsProp): Promise<Result<AddLoanResponse[]>> => {
-  const route =
-    api_Urls.addLoan +
-    `/?orderType=${params.orderType}&?orderFilter=${params.orderFilter}`;
-  console.log(route);
-  const data = await apiClient.get<Result<AddLoanResponse[]>>(route);
+  const data = await apiClient.get<Result<AddLoanResponse[]>>(
+    api_Urls.addLoan,
+    { params }
+  );
 
   return data.data;
 };

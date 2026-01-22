@@ -64,7 +64,6 @@ const WalletPage = () => {
 
   function openWallet() {
     setWallet(!wallet);
-    console.log(wallet);
   }
 
   return (

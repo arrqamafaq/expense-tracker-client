@@ -4,7 +4,6 @@ import { AddLoanResponse } from "@/schema/loan/models/responseModels";
 import { IconDotsVertical } from "@tabler/icons-react";
 
 const LoanCard = ({ loan }: { loan: AddLoanResponse }) => {
-  console.log(loan);
 
   const baseClass = "flex-1 font-semibold text-lg text-slate-300";
   const borrowedClass = "text-green-500";

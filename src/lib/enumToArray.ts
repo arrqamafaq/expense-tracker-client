@@ -1,12 +1,8 @@
-export function getEnumKeyValue(
-  enumData: { [s: string]: unknown } | ArrayLike<unknown>
+// numeric enums also have the reverse mapping (value -> name), so only names are picked
+export function getEnumOptions<T extends number>(
+  enumData: Record<string, string | T>,
 ) {
-  const enumerableObject = [];
-  const keys = Object.keys(enumData);
-  const values = Object.values(enumData);
-
-  for (let i = 0; i < Math.ceil(keys.length / 2); i++) {
-    enumerableObject.push({ key: keys[i], value: values[i] });
-  }
-  return enumerableObject;
+  return Object.entries(enumData)
+    .filter((entry): entry is [string, T] => typeof entry[1] === "number")
+    .map(([label, value]) => ({ label, value }));
 }

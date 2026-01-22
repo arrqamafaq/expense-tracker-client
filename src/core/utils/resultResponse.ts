@@ -1,15 +1,25 @@
-export interface Result<T> {
+export interface ProblemDetails {
+  title: string;
+  detail: string;
+  type: string;
+  instance: string;
+  status: number;
+}
+
+interface SuccessResult<T> {
+  isSuccess: true;
   statusCode: number;
   message: string;
-  isSuccess: boolean;
-  problemDetails: ProblemDetails;
   data: T;
 }
 
-export interface ProblemDetails {
-  detail: string;
-  instance: string;
-  type: string;
-  title: string;
+interface FailureResult {
+  isSuccess: false;
   statusCode: number;
+  message: string;
+  data: null;
+  problemDetails: ProblemDetails;
 }
+
+// check isSuccess first, data is only available on success
+export type Result<T> = SuccessResult<T> | FailureResult;

@@ -22,7 +22,6 @@ const CategoryPage = () => {
 
   function openCategory() {
     setCategory(!category);
-    console.log(category);
   }
 
   return (

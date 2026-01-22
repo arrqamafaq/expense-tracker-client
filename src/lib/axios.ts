@@ -1,94 +1,86 @@
-import { base_Url } from "@/core/constants/routes/app-urls";
-import { authToken, refToken } from "@/core/constants/routes/storage-names";
-import { refreshAccessToken } from "@/core/services/auth/authService";
+import { api_Urls } from "@/core/constants/routes/api-urls";
+import { app_Urls, base_Url } from "@/core/constants/routes/app-urls";
 import { mapAxiosErrorToResult } from "@/core/utils/errorResult";
-import axios from "axios";
+import { Result } from "@/core/utils/resultResponse";
+import { RefreshTokenResponse } from "@/schema/auth/models/responseModels";
+import axios, { InternalAxiosRequestConfig, isAxiosError } from "axios";
+import {
+  clearSession,
+  getAccessToken,
+  getRefreshToken,
+  saveSession,
+} from "./session";
 
 export const apiClient = axios.create({
   baseURL: base_Url,
 });
 
-//interceptor (middleware of axios) => can use this for sending token with the header with everyRequest if present in local Storage and can also be used to handle Global exception handling
-apiClient.interceptors.request.use(
-  async (config) => {
-    const token = localStorage.getItem(authToken);
-    if (token) {
-      config.headers["Authorization"] = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
+// send the token with every request
+apiClient.interceptors.request.use((config) => {
+  const token = getAccessToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
-);
+  return config;
+});
 
-//refresh token
+// requests failing together share one refresh call, because a refresh token works only once
+let refreshing: Promise<string | null> | null = null;
+
+function refreshAccessToken() {
+  refreshing ??= requestNewToken().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+// returns null if the session is over, throws if the server can't be reached
+async function requestNewToken(): Promise<string | null> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return null;
+
+  // plain axios, so the interceptors below don't run for this request
+  const { data } = await axios.post<Result<RefreshTokenResponse>>(
+    api_Urls.refresh,
+    { refreshToken },
+    { baseURL: base_Url },
+  );
+
+  if (!data.isSuccess) return null;
+
+  saveSession(data.data);
+  return data.data.accessToken;
+}
+
+type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+
+// never rejects, every failure is returned as a Result
 apiClient.interceptors.response.use(
   (response) => response,
 
-  async (error) => {
-    const originalRequest = error.config;
-    const status = error.response?.status;
+  async (error: unknown) => {
+    const request = isAxiosError(error)
+      ? (error.config as RetryConfig | undefined)
+      : undefined;
 
-    if (status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
+    if (
+      isAxiosError(error) &&
+      error.response?.status === 401 &&
+      request &&
+      !request._retry
+    ) {
+      request._retry = true;
 
-      const newToken = await refreshAccessToken();
+      try {
+        if (await refreshAccessToken()) return apiClient(request);
 
-      console.log("new token:" + newToken);
-
-      if (newToken) {
-        originalRequest.headers["Authorization"] = `Bearer ${newToken}`;
-        return apiClient(originalRequest); // 🔁 retry
+        clearSession();
+        window.location.replace(app_Urls.login);
+      } catch (refreshError) {
+        return { data: mapAxiosErrorToResult(refreshError) };
       }
-
-      // Refresh failed → force logout
-      localStorage.removeItem(authToken);
-      localStorage.removeItem(refToken);
-      // window.location.href = "/login";
-    } else if (status === 403) {
-      // toast.error("You do not have permission to access this resource.");
-      // window.location.href = "/login";
-      console.log("You do not have permission to access this resource.");
-    } else if (status === 404) {
-      // toast.error("Resource not found.");
-      console.log("Resource not found.");
-    } else if (status >= 500) {
-      // toast.error("Server error. Please try again later.");
-      console.log("Server error. Please try again later");
     }
 
-    return Promise.resolve({
-      data: mapAxiosErrorToResult(error),
-    });
-  }
+    return { data: mapAxiosErrorToResult(error) };
+  },
 );
-
-//global exception handling:
-// apiClient.interceptors.response.use(
-//   (response) => response,
-
-//   (error) => {
-//     const status = error.response?.status;
-
-//     if (status === 401) {
-//       // toast.error("Session expired. Please login again.");
-//       console.log("Session expired. Please login again.");
-//       window.location.href = "/login";
-//     } else if (status === 403) {
-//       // toast.error("You do not have permission to access this resource.");
-//       console.log("You do not have permission to access this resource.");
-//     } else if (status === 404) {
-//       // toast.error("Resource not found.");
-//       console.log("Resource not found.");
-//     } else if (status >= 500) {
-//       // toast.error("Server error. Please try again later.");
-//       console.log("Server error. Please try again later");
-//     }
-
-//     // IMPORTANT: Return a Result<T>, not a rejected promise
-//     return Promise.resolve({
-//       data: mapAxiosErrorToResult(error),
-//     });
-//   }
-// );

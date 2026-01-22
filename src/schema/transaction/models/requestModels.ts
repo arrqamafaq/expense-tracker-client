@@ -1,4 +1,4 @@
 export interface GetTransactionSortFilter {
-  orderFilter: string | "";
-  orderType: "Asc" | "Dsc" | "";
+  orderFilter?: "TransactionDate" | "Amount";
+  orderType?: "Asc" | "Dsc";
 }

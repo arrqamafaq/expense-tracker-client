@@ -31,7 +31,6 @@ const ForgotPasswordForm = ({ setOpen }: { setOpen: (x: boolean) => void }) => {
   });
 
   const onSubmit = async (data: ForgotPasswordRequest) => {
-    console.log("email:", data.email);
     setLoading(true);
     const res = await forgotPassword(data);
 

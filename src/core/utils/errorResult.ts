@@ -1,17 +1,27 @@
-import { Result } from "./resultResponse";
+import { isAxiosError } from "axios";
+import { ProblemDetails, Result } from "./resultResponse";
 
-export function mapAxiosErrorToResult<T>(error): Result<T> {
+export function mapAxiosErrorToResult(error: unknown): Result<never> {
+  const response = isAxiosError<Partial<ProblemDetails>>(error)
+    ? error.response
+    : undefined;
+  const status = response?.status ?? 500;
+
   return {
     isSuccess: false,
-    statusCode: error.response?.status ?? 500,
+    statusCode: status,
     message: "",
     data: null,
     problemDetails: {
-      title: error.response?.data?.title ?? "Something went wrong",
-      detail: error.response?.data?.detail ?? "",
-      type: error.response?.data?.type ?? "",
-      instance: error.response?.data?.instance ?? "",
-      status: error.response?.status ?? 500,
+      title:
+        response?.data?.title ??
+        (response
+          ? "Something went wrong, please try again"
+          : "Can't reach the server, please try again"),
+      detail: response?.data?.detail ?? "",
+      type: response?.data?.type ?? "",
+      instance: response?.data?.instance ?? "",
+      status,
     },
   };
 }

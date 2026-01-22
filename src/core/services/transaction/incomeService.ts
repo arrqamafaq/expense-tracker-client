@@ -19,11 +19,10 @@ export const AddIncome = async (
 export const GetAllIncomes = async ({
   params,
 }: ParamsProp): Promise<Result<AddIncomeResponse[]>> => {
-  const route =
-    api_Urls.addIncome +
-    `/?orderType=${params.orderType}&?orderFilter=${params.orderFilter}`;
-  console.log(route);
-  const data = await apiClient.get<Result<AddIncomeResponse[]>>(route);
+  const data = await apiClient.get<Result<AddIncomeResponse[]>>(
+    api_Urls.addIncome,
+    { params }
+  );
 
   return data.data;
 };

@@ -4,25 +4,16 @@ import { TransactionBasicResponse } from "@/schema/transaction/models/responseMo
 import { useEffect, useState } from "react";
 import TransactionCard from "../custom/transactionCard";
 import { GetAllTransactions } from "@/core/services/transaction/transactionService";
-import { useSearchParams } from "next/navigation";
-import { GetTransactionSortFilter } from "@/schema/transaction/models/requestModels";
 
 const GetTransactionsPage = () => {
   const [transactions, setTransactions] = useState<TransactionBasicResponse[]>(
     []
   );
 
-  const searchParams = useSearchParams();
-
-  const params: GetTransactionSortFilter = {
-    orderType: searchParams.get("orderType"),
-    orderFilter: searchParams.get("orderFilter")?.toString() || "",
-  };
-
   useEffect(() => {
     const getTransactions = async () => {
-      const data = await GetAllTransactions({ params });
-      setTransactions(data.data);
+      const data = await GetAllTransactions({ params: {} });
+      if (data.isSuccess) setTransactions(data.data);
     };
     getTransactions();
   }, []);
