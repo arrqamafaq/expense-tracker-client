@@ -1,13 +1,11 @@
-import Modal from "../ui/modal";
 import ResetPasswordForm from "@/app/(auth)/forget-password/resetPasswordForm";
+import Modal from "../ui/modal";
 
-const ResetPasswordModal = () => {
+const ResetPasswordModal = ({ onClose }: { onClose: () => void }) => {
   return (
-    <div className="max-w-xl">
-      <Modal title="Reset Password" button>
-        <ResetPasswordForm />
-      </Modal>
-    </div>
+    <Modal title="Reset Password" onClose={onClose}>
+      <ResetPasswordForm />
+    </Modal>
   );
 };
 

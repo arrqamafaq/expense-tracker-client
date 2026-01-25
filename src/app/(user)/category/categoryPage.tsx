@@ -49,7 +49,7 @@ const CategoryPage = () => {
             <div className="text-sm font-light text-slate-300">
               Limit: <span className="text-slate-300 text-xs">{cat.limit}</span>
               {cat.categoryType === 2 ? (
-                <Button variant="warning">Delete</Button>
+                <Button variant="danger">Delete</Button>
               ) : (
                 ""
               )}
@@ -57,7 +57,7 @@ const CategoryPage = () => {
           </div>
         ))}
 
-        {category ? <CategoryModal /> : ""}
+        {category ? <CategoryModal onClose={openCategory} /> : ""}
       </section>
     </div>
   );

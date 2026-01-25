@@ -1,76 +1,113 @@
 "use client";
 
-import Link from "next/link";
+import { app_Urls } from "@/core/constants/routes/app-urls";
+import { cn } from "@/lib/cn";
+import useSidebarStore from "@/store/use-sidebar-store";
 import {
+  IconArrowsExchange,
   IconCategory,
-  IconLayoutDashboardFilled,
-  IconLayoutSidebarInactive,
-  IconLogin,
-  IconMoneybag,
-  IconNavigationDollar,
+  IconLayoutDashboard,
+  IconLayoutSidebarLeftCollapse,
+  IconLayoutSidebarLeftExpand,
   IconWallet,
   type IconProps,
 } from "@tabler/icons-react";
-import useSidebarStore from "@/store/use-sidebar-store";
-import useWindowSize from "@/hooks/use-window-size";
-import { useEffect } from "react";
-import { log } from "console";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-const navItems: NavItemProp[] = [
-  { title: "DashBoard", href: "dashboard", icon: IconLayoutDashboardFilled },
-  { title: "Wallet", href: "wallet", icon: IconWallet },
-  { title: "Categories", href: "category", icon: IconCategory },
-  { title: "Transaction", href: "transaction", icon: IconMoneybag },
-  { title: "Login", href: "auth/login", icon: IconLogin },
-];
-export interface NavItemProp {
+interface NavItemProp {
   title: string;
   icon: React.ComponentType<IconProps>;
   href: string;
 }
 
-interface NavItemProps {
-  item: NavItemProp;
-  className?: string;
-}
+const navItems: NavItemProp[] = [
+  { title: "Dashboard", href: app_Urls.dashboard, icon: IconLayoutDashboard },
+  {
+    title: "Transactions",
+    href: app_Urls.transaction,
+    icon: IconArrowsExchange,
+  },
+  { title: "Wallets", href: app_Urls.wallet, icon: IconWallet },
+  { title: "Categories", href: app_Urls.category, icon: IconCategory },
+];
 
-const NavItem = ({ item, className }: NavItemProps) => {
-  const Icon = item.icon;
-  return (
-    <Link
-      className={`px-3 py-3 w-full text-[15px] flex items-center gap-3 hover:bg-zinc-900 rounded-lg ${className}`}
-      href={item.href}
-    >
-      <Icon size={20} />
-      {item.title}
-    </Link>
-  );
-};
+const sideItemStyle =
+  "flex h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium";
 
 function NavBar() {
-  const { isOpen, close } = useSidebarStore();
+  const { isOpen, toggle } = useSidebarStore();
+  const pathname = usePathname();
+  const ToggleIcon = isOpen
+    ? IconLayoutSidebarLeftCollapse
+    : IconLayoutSidebarLeftExpand;
 
   return (
     <>
-    {isOpen && (
-    <div className="w-full max-w-72 h-screen px-4 py-6 flex flex-col gap-3 bg-zinc-100 dark:bg-zinc-950 absolute inset-0 md:relative z-50 md:inset-auto">
-      <div className="text-sm mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <IconNavigationDollar stroke={2} />
-          <div>Expense Tracker</div>
+      {/* desktop */}
+      <aside
+        className={cn(
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface p-3 md:flex",
+          isOpen ? "w-60" : "w-17",
+        )}
+      >
+        <div className="mb-6 flex h-11 items-center justify-between">
+          {isOpen && <span className="pl-3 font-semibold">Expense Tracker</span>}
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+            className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-sunken hover:text-ink"
+          >
+            <ToggleIcon size={20} />
+          </button>
         </div>
-        <button
-          onClick={close}
-          className="p-2 rounded-md hover:bg-zinc-700 cursor-pointer"
-        >
-          <IconLayoutSidebarInactive size={16} />
-        </button>
-      </div>
-      {navItems.map((item, index) => (
-        <NavItem key={index} item={item} />
-      ))}
-    </div>
-    )}
+
+        <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
+          {navItems.map(({ title, href, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              aria-label={title}
+              title={isOpen ? undefined : title}
+              className={cn(
+                sideItemStyle,
+                pathname === href
+                  ? "bg-accent-soft text-accent"
+                  : "text-muted hover:bg-sunken hover:text-ink",
+              )}
+            >
+              <Icon size={20} className="shrink-0" />
+              {isOpen && title}
+            </Link>
+          ))}
+        </nav>
+      </aside>
+
+      {/* mobile */}
+      <header className="flex h-14 items-center justify-between border-b border-line bg-surface pr-2 pl-4 md:hidden">
+        <span className="font-semibold">Expense Tracker</span>
+      </header>
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {navItems.map(({ title, href, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
+            className={cn(
+              "flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium",
+              pathname === href ? "text-accent" : "text-muted",
+            )}
+          >
+            <Icon size={22} />
+            {title}
+          </Link>
+        ))}
+      </nav>
     </>
   );
 }

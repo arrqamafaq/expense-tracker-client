@@ -20,7 +20,7 @@ const ForgetPasswordPage = () => {
       />
       <ForgotPasswordForm setOpen={setOpen} />
 
-      {isOpen && <ResetPasswordModal />}
+      {isOpen && <ResetPasswordModal onClose={() => setOpen(false)} />}
     </div>
   );
 };

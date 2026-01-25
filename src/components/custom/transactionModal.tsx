@@ -6,12 +6,12 @@ import IncomeForm from "@/app/(user)/transaction/forms/incomeForm";
 import TransferForm from "@/app/(user)/transaction/forms/transferForm";
 import LoanForm from "@/app/(user)/transaction/forms/loanForm";
 
-const TransactionModal = () => {
+const TransactionModal = ({ onClose }: { onClose: () => void }) => {
   const [currentTab, setCurrentTab] = useState<Tabs>("Expense");
 
   return (
     <div className="max-w-xl">
-      <Modal title="Add Transaction" button>
+      <Modal title="Add Transaction" onClose={onClose}>
         <TranactionPanel
           currentTab={currentTab}
           setCurrentTab={setCurrentTab}

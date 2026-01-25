@@ -23,9 +23,8 @@ const TranactionPanel = ({
         return (
           <Button
             key={index}
-            variant={isActive ? "secondary" : "primary"}
+            variant={isActive ? "primary" : "ghost"}
             id={tab}
-            shape="pill"
             size="small"
             className="w-full"
             onClick={() => setCurrentTab(tab)}

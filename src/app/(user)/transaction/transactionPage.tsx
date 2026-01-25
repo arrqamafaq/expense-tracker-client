@@ -74,7 +74,7 @@ const TransactionPage = () => {
       </section>
 
       {/* Modal*/}
-      {transaction && <TransactionModal />}
+      {transaction && <TransactionModal onClose={handleTransaction} />}
     </div>
   );
 };

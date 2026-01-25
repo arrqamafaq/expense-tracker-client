@@ -1,26 +1,99 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
+  color-scheme: light;
+  --canvas: #f3f6f8;
+  --surface: #ffffff;
+  --sunken: #e9eef1;
+  --ink: #14212b;
+  --muted: #566572;
+  --line: #d9e0e5;
+  --field-line: #8494a0;
+  --accent: #0a7350;
+  --accent-hover: #085c40;
+  --on-accent: #ffffff;
+  --accent-soft: #dff1e9;
+  --danger: #b42d25;
+  --danger-hover: #92231c;
+  --on-danger: #ffffff;
+  --danger-soft: #fbe9e7;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --canvas: #0d1418;
+    --surface: #151e24;
+    --sunken: #1f2a31;
+    --ink: #e6edf1;
+    --muted: #9aa9b4;
+    --line: #27343c;
+    --field-line: #667681;
+    --accent: #46c796;
+    --accent-hover: #6ad7ae;
+    --on-accent: #062318;
+    --accent-soft: #15342a;
+    --danger: #f28b82;
+    --danger-hover: #f6a9a2;
+    --on-danger: #38100c;
+    --danger-soft: #3a1f1d;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  @apply font-sans;
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field-line: var(--field-line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-on-danger: var(--on-danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-geist-sans);
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    @apply font-sans;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .field-input {
+    @apply block h-11 w-full rounded-lg border border-field-line bg-surface px-3 text-base text-ink placeholder:text-muted sm:text-sm;
+  }
+
+  .field-input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  .field-input[type="file"] {
+    @apply h-auto py-2 file:mr-3 file:rounded-md file:border-0 file:bg-sunken file:px-3 file:py-1 file:text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -182,7 +182,6 @@ const ExpenseForm = () => {
       <Button
         variant="secondary"
         size="small"
-        shape="rounded"
         className="w-full"
         type="submit"
         isLoading={isLoading}

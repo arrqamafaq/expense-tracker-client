@@ -1,14 +1,16 @@
 import NavBar from "@/components/custom/navBar";
 
-export default function RootLayout({
+export default function UserLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <div className="w-full h-screen flex">
+    <div className="min-h-dvh md:flex">
       <NavBar />
-      <main className="flex-1 px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 pt-6 pb-28 md:px-8 md:py-8">
+        {children}
+      </main>
     </div>
   );
 }

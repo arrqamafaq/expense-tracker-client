@@ -1,43 +1,12 @@
 import { cn } from "@/lib/cn";
+import { ComponentProps } from "react";
 
-const baseStyle = "w-full rounded-2xl p-2 text-white shadow-lg overflow-hidden";
-
-const variantStyles = {
-  default: "bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950",
-  outlined:
-    "border border-white/10 bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950",
-  ghost: "bg-transparent",
-};
-
-interface CardProps {
-  children: React.ReactNode;
-  variant?: "default" | "outlined" | "ghost";
-  onClick?: () => void;
-  clickable?: boolean;
-  className?: string;
-}
-
-const Card = ({
-  children,
-  variant = "default",
-  className = "",
-  clickable = false,
-  onClick,
-}: CardProps) => {
-  const combinedClass = cn(
-    baseStyle,
-    variantStyles[variant],
-    clickable
-      ? "cursor-pointer transition-transform hover:-translate-y-1 hover:shadow-2xl"
-      : "",
-    className,
-  );
+const Card = ({ className, ...props }: ComponentProps<"div">) => {
   return (
-    <div className={combinedClass} onClick={onClick}>
-      {/* subtle highlight */}
-      <div className="pointer-events-none" />
-      {children}
-    </div>
+    <div
+      className={cn("rounded-xl border border-line bg-surface", className)}
+      {...props}
+    />
   );
 };
 

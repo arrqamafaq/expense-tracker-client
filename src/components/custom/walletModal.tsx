@@ -1,13 +1,11 @@
-import Modal from "../ui/modal";
 import WalletForm from "@/app/(user)/wallet/walletForm";
+import Modal from "../ui/modal";
 
-const WalletModal = () => {
+const WalletModal = ({ onClose }: { onClose: () => void }) => {
   return (
-    <div className="max-w-xl">
-      <Modal title="Add Wallet" button>
-        <WalletForm />
-      </Modal>
-    </div>
+    <Modal title="Add Wallet" onClose={onClose}>
+      <WalletForm />
+    </Modal>
   );
 };
 

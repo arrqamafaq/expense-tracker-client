@@ -1,39 +1,55 @@
-import { useState } from "react";
-import { IconX } from "@tabler/icons-react";
-import { cn } from "@/lib/cn";
+"use client";
 
-const baseStyle =
-  "w-full max-w-xl flex flex-col px-5 py-5 rounded-xl bg-zinc-950 text-zinc-300 absolute top-1/2 left-1/2 translate-x-[-50%] translate-y-[-50%]";
+import { IconX } from "@tabler/icons-react";
+import { useEffect, useId, useRef } from "react";
+import Button from "./button";
 
 interface ModalProps {
   title: string;
   children: React.ReactNode;
-  button?: boolean;
+  onClose: () => void;
 }
-const Modal = ({ title, children, button = false }: ModalProps) => {
-  const [isActive, setActive] = useState(true);
 
-  if (!isActive) return null;
+// render it only when it should be open, native dialog handles focus and Escape key
+const Modal = ({ title, children, onClose }: ModalProps) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+
   return (
-    <div className="absolute inset-0 w-full h-screen bg-zinc-900/50 backdrop-blur-sm z-50">
-      <div className={baseStyle}>
-        <div className="flex justify-baseline items-center">
-          <div className="flex-1 text-lg font-semibold">{title}</div>
-          {button ? (
-            <div className="flex justify-end ">
-              <IconX
-                size={20}
-                onClick={() => setActive(false)}
-                className=" hover:text-zinc-500 hover:scale-[.98] cursor-pointer"
-              />
-            </div>
-          ) : (
-            ""
-          )}
-        </div>
-        {children}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        // file inputs also fire a bubbling cancel event
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        onClose();
+      }}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface text-ink backdrop:bg-black/50"
+    >
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-surface py-3 pr-3 pl-5">
+        <h2 id={titleId} className="text-lg font-semibold">
+          {title}
+        </h2>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Close"
+          onClick={onClose}
+        >
+          <IconX size={20} />
+        </Button>
       </div>
-    </div>
+      <div className="px-5 pt-1 pb-5">{children}</div>
+    </dialog>
   );
 };
+
 export default Modal;

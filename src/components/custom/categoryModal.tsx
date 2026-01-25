@@ -1,13 +1,11 @@
 import CategoryForm from "@/app/(user)/category/forms/categoryForm";
 import Modal from "../ui/modal";
 
-const CategoryModal = () => {
+const CategoryModal = ({ onClose }: { onClose: () => void }) => {
   return (
-    <div className="max-w-xl">
-      <Modal title="Add Wallet" button>
-        <CategoryForm />
-      </Modal>
-    </div>
+    <Modal title="Add Category" onClose={onClose}>
+      <CategoryForm />
+    </Modal>
   );
 };
 

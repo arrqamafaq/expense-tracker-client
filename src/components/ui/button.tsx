@@ -1,35 +1,26 @@
 import { cn } from "@/lib/cn";
-import { IconLoader3 } from "@tabler/icons-react";
+import { IconLoader2 } from "@tabler/icons-react";
 import { ComponentProps } from "react";
 
 const baseStyle =
-  "bg-black text-white font-medium cursor-pointer ease-200 select-none w-fit h-min disabled:pointer-events-none  disabled:opacity-50  flex justify-center items-center gap-2";
+  "inline-flex w-fit select-none items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:pointer-events-none disabled:opacity-50";
 
 const variantStyles = {
-  primary: "bg-zinc-950 text-white hover:bg-zinc-800",
-  secondary:
-    "border border-zinc-200 text-zinc-800 bg-white shadow-xs hover:bg-zinc-200",
-  error: "bg-red-600 text-white hover:bg-red-700",
-  warning: " bg-yellow-500 text-black  hover:bg-yellow-600",
+  primary: "bg-accent text-on-accent hover:bg-accent-hover",
+  secondary: "border border-line bg-surface text-ink hover:bg-sunken",
+  danger: "bg-danger text-on-danger hover:bg-danger-hover",
+  ghost: "text-muted hover:bg-sunken hover:text-ink",
 };
 
 const sizeStyles = {
-  small: "py-1.5 px-4 text-sm [&_svg]:size-[0.95rem]",
-  regular: " py-2.5 px-5 text-sm [&_svg]:size-[1rem]",
-  large: "py-3 px-6 text-base [&_svg]:size-[1.25rem]",
+  regular: "h-11 px-5 text-sm",
+  small: "h-10 px-4 text-sm",
+  icon: "size-10",
 };
 
-const shapeStyles = {
-  rounded: "rounded-lg",
-  pill: "rounded-full",
-};
-
-interface ButtonProps extends Omit<ComponentProps<"button">, "prefix"> {
-  variant?: "primary" | "secondary" | "error" | "warning";
-  size?: "small" | "regular" | "large";
-  shape?: "rounded" | "pill";
-  prefix?: React.ReactNode;
-  suffix?: React.ReactNode;
+interface ButtonProps extends ComponentProps<"button"> {
+  variant?: keyof typeof variantStyles;
+  size?: keyof typeof sizeStyles;
   isLoading?: boolean;
 }
 
@@ -37,31 +28,24 @@ const Button = ({
   children,
   variant = "primary",
   size = "regular",
-  shape = "rounded",
   isLoading = false,
-  prefix,
-  suffix,
   disabled,
-  className = "",
+  className,
   ...props
 }: ButtonProps) => {
-  const combinedClasses = cn(
-    baseStyle,
-    variantStyles[variant],
-    sizeStyles[size],
-    shapeStyles[shape],
-    className
-  );
   return (
     <button
       disabled={isLoading || disabled}
-      className={combinedClasses}
+      className={cn(
+        baseStyle,
+        variantStyles[variant],
+        sizeStyles[size],
+        className,
+      )}
       {...props}
     >
-      {isLoading && <IconLoader3 className="animate-spin" />}
-      {prefix && prefix}
+      {isLoading && <IconLoader2 size={16} className="animate-spin" />}
       {children}
-      {suffix && suffix}
     </button>
   );
 };
