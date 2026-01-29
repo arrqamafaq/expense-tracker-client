@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FormStateType } from "@/app/(auth)/login/loginForm";
+import { FormStateType } from "@/lib/formState";
 import Button from "@/components/ui/button";
 import {
   AddCategoryFormInput,

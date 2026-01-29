@@ -1,4 +1,4 @@
-import { FormStateType } from "@/app/(auth)/login/loginForm";
+import { FormStateType } from "@/lib/formState";
 import Button from "@/components/ui/button";
 import { GetAllCategories } from "@/core/services/category/categoryService";
 import { AddExpense } from "@/core/services/transaction/expenseService";

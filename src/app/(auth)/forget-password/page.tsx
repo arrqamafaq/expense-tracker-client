@@ -1,11 +1,7 @@
 import ForgotPasswordPage from "./forgotPasswordPage";
 
 const ForgotPassword = () => {
-  return (
-    <div className="w-full h-screen flex items-center justify-center bg">
-      <ForgotPasswordPage />
-    </div>
-  );
+  return <ForgotPasswordPage />;
 };
 
 export default ForgotPassword;

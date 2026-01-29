@@ -2,6 +2,7 @@
 
 import { app_Urls } from "@/core/constants/routes/app-urls";
 import { cn } from "@/lib/cn";
+import { clearSession } from "@/lib/session";
 import useSidebarStore from "@/store/use-sidebar-store";
 import {
   IconArrowsExchange,
@@ -9,11 +10,12 @@ import {
   IconLayoutDashboard,
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
+  IconLogout,
   IconWallet,
   type IconProps,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 interface NavItemProp {
   title: string;
@@ -38,9 +40,15 @@ const sideItemStyle =
 function NavBar() {
   const { isOpen, toggle } = useSidebarStore();
   const pathname = usePathname();
+  const router = useRouter();
   const ToggleIcon = isOpen
     ? IconLayoutSidebarLeftCollapse
     : IconLayoutSidebarLeftExpand;
+
+  function logout() {
+    clearSession();
+    router.replace(app_Urls.login);
+  }
 
   return (
     <>
@@ -83,11 +91,33 @@ function NavBar() {
             </Link>
           ))}
         </nav>
+
+        <button
+          type="button"
+          onClick={logout}
+          aria-label="Log out"
+          title={isOpen ? undefined : "Log out"}
+          className={cn(
+            sideItemStyle,
+            "text-muted hover:bg-sunken hover:text-ink",
+          )}
+        >
+          <IconLogout size={20} className="shrink-0" />
+          {isOpen && "Log out"}
+        </button>
       </aside>
 
       {/* mobile */}
       <header className="flex h-14 items-center justify-between border-b border-line bg-surface pr-2 pl-4 md:hidden">
         <span className="font-semibold">Expense Tracker</span>
+        <button
+          type="button"
+          onClick={logout}
+          aria-label="Log out"
+          className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-sunken hover:text-ink"
+        >
+          <IconLogout size={20} />
+        </button>
       </header>
       <nav
         aria-label="Main"

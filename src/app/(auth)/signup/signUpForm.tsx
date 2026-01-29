@@ -1,167 +1,84 @@
 "use client";
 
 import Button from "@/components/ui/button";
-import { signUp } from "@/core/services/auth/authService";
+import { FormMessage } from "@/components/ui/feedback";
+import { PasswordField, TextField } from "@/components/ui/field";
+import { app_Urls } from "@/core/constants/routes/app-urls";
+import { signIn, signUp } from "@/core/services/auth/authService";
 import { SignUpRequest, SignUpSchema } from "@/schema/auth/signupSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/dist/client/link";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-interface FormStateType {
-  message: string;
-  isSuccess: boolean;
-}
-
 const SignUpForm = () => {
-  const [formState, setFormState] = useState<FormStateType>({
-    message: "",
-    isSuccess: false,
-  });
-  const [isLoading, setLoading] = useState<boolean>(false);
-
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<SignUpRequest>({
     resolver: zodResolver(SignUpSchema),
   });
 
   const submit = async (model: SignUpRequest) => {
-    setLoading(true);
+    const res = await signUp(model);
 
-    if (model.password !== model.confirmPassword) {
-      setLoading(false);
-
-      setFormState({
-        ...formState,
-        message: "Password doesnot match",
-        isSuccess: false,
-      });
+    if (!res.isSuccess) {
+      setError(res.problemDetails.title);
       return;
     }
 
-    const res = await signUp(model);
-
-    if (res.isSuccess) {
-      setFormState({
-        ...formState,
-        message: res.message,
-        isSuccess: res.isSuccess,
-      });
-      router.push("login");
-      setLoading(false);
-    } else {
-      setFormState({
-        ...formState,
-        message: res.problemDetails.title,
-        isSuccess: res.isSuccess,
-      });
-      setLoading(false);
-    }
+    const login = await signIn(model);
+    router.replace(login.isSuccess ? app_Urls.dashboard : app_Urls.login);
   };
 
   return (
     <form
+      noValidate
       onSubmit={handleSubmit(submit)}
-      className="w-full max-w-sm p-6 rounded-md flex flex-col gap-8 items-center justify-center"
+      className="flex flex-col gap-5"
     >
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="email">
-          Email
-        </label>
-        <input
-          id="email"
-          className="w-full text-sm px-4 py-2.5 bg-transparent block border border-zinc-500 text-zinc-50 rounded-md"
-          type="email"
-          placeholder="johnCarter@gmail.com"
-          {...register("email")}
-        />
-        {errors.email?.message && (
-          <p className="text-sm mt-2 text-red-500">{errors.email?.message}</p>
-        )}
-      </div>
+      <h1 className="text-xl font-semibold">Create account</h1>
 
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="password">
-          Password
-        </label>
-        <input
-          id="password"
-          type="text"
-          placeholder="password"
-          className="w-full text-sm px-4 py-2.5 bg-transparent block border border-zinc-500 text-zinc-50 rounded-md"
-          {...register("password")}
-        />
-        {errors.password?.message && (
-          <p className="text-sm mt-2 text-red-500">
-            {errors.password?.message}
-          </p>
-        )}
-      </div>
+      <TextField
+        id="email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        error={errors.email?.message}
+        {...register("email")}
+      />
+      <PasswordField
+        id="password"
+        label="Password"
+        autoComplete="new-password"
+        error={errors.password?.message}
+        {...register("password")}
+      />
+      <PasswordField
+        id="confirmPassword"
+        label="Confirm password"
+        autoComplete="new-password"
+        error={errors.confirmPassword?.message}
+        {...register("confirmPassword")}
+      />
 
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="confirmPassword">
-          Confirm Password
-        </label>
-        <input
-          id="confirmPassword"
-          type="text"
-          placeholder="confirm password"
-          className="w-full text-sm px-4 py-2.5 bg-transparent block border border-zinc-500 text-zinc-50 rounded-md"
-          {...register("confirmPassword")}
-        />
-        {errors.confirmPassword?.message && (
-          <p className="text-sm mt-2 text-red-500">
-            {errors.confirmPassword?.message}
-          </p>
-        )}
-      </div>
+      <FormMessage message={error} />
 
-      {/* <button
-        type="submit"
-        disabled={isLoading}
-        className="w-full px-4 py-2.5 bg-zinc-800 mt-4 flex justify-center items-center gap-2 hover:bg-zinc-700"
-      >
-        {isLoading && <IconLoader size={16} />}
-        Sign Up
-      </button> */}
-
-      <Button
-        isLoading={isLoading}
-        size="regular"
-        className="w-full border border-zinc-800"
-      >
-        Sign Up
+      <Button type="submit" isLoading={isSubmitting} className="w-full">
+        Create account
       </Button>
 
-      <div className="w-full flex flex-col items-center justify-center gap-4">
-        <Link href="login" className="text-sm text-blue-500 block">
-          Already have an Account? Login
+      <p className="text-center text-sm text-muted">
+        Already have an account?{" "}
+        <Link href={app_Urls.login} className="text-accent hover:underline">
+          Log in
         </Link>
-        <Link href="forget-password" className="text-sm text-blue-500">
-          Forgot Password?
-        </Link>
-      </div>
-
-      {!formState.isSuccess && formState.message && (
-        <p
-          className={`w-full text-center text-sm mt-2 px-4 py-2 bg-red-100 rounded-lg opacity-90 text-red-500`}
-        >
-          {formState.message}
-        </p>
-      )}
-      {formState.isSuccess && formState.message && (
-        <p
-          className={`w-full text-center text-sm mt-2 px-4 py-2 rounded-lg bg-green-100 opacity-90 text-green-500`}
-        >
-          {formState.message}
-        </p>
-      )}
+      </p>
     </form>
   );
 };

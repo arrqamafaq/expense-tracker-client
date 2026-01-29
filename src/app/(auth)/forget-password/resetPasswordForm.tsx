@@ -1,159 +1,98 @@
 "use client";
 
-import { useState } from "react";
-// import { FormStateType } from "./loginForm";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ForgotPasswordRequest } from "@/schema/auth/forgotPassword";
 import Button from "@/components/ui/button";
-import {
-  forgotPassword,
-  resetPassword,
-} from "@/core/services/auth/authService";
-import { FormStateType } from "../login/loginForm";
+import { FormMessage } from "@/components/ui/feedback";
+import { PasswordField, TextField } from "@/components/ui/field";
+import { app_Urls } from "@/core/constants/routes/app-urls";
+import { resetPassword } from "@/core/services/auth/authService";
 import {
   ResetPasswordFormInput,
   ResetPasswordRequest,
   resetPasswordSchema,
 } from "@/schema/auth/resetPasswordSchema";
-import { Router } from "next/router";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 
-const ResetPasswordForm = () => {
-  const [formState, setFormState] = useState<FormStateType>({
-    message: "",
-    isSuccess: false,
-  });
-  const [isLoading, setLoading] = useState<boolean>(false);
+interface Props {
+  email: string;
+  message: string;
+  onBack: () => void;
+}
+
+const ResetPasswordForm = ({ email, message, onBack }: Props) => {
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormInput, unknown, ResetPasswordRequest>({
     resolver: zodResolver(resetPasswordSchema),
+    defaultValues: { email },
   });
 
-  const onSubmit = async (data: ResetPasswordRequest) => {
-    setLoading(true);
-
+  const submit = async (data: ResetPasswordRequest) => {
     const res = await resetPassword(data);
 
     if (res.isSuccess) {
-      setFormState({
-        ...formState,
-        message: res.message,
-        isSuccess: res.isSuccess,
-      });
-      router.push("login");
-      setLoading(false);
+      router.replace(app_Urls.login);
     } else {
-      //
-      setFormState({
-        ...formState,
-        message: res.problemDetails.title,
-        isSuccess: res.isSuccess,
-        //
-      });
-      //
-      setLoading(false);
-      //
+      setError(res.problemDetails.title);
     }
   };
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="w-full max-w-sm p-6 rounded-md flex flex-col gap-8 items-center justify-center"
+      noValidate
+      onSubmit={handleSubmit(submit)}
+      className="flex flex-col gap-5"
     >
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="email">
-          Email
-        </label>
-        <input
-          id="email"
-          className="w-full text-sm px-4 py-2.5 bg-transparent block border border-zinc-800 text-zinc-50 rounded-md"
-          type="email"
-          placeholder="johnCarter@gmail.com"
-          {...register("email")}
-        />
-        {errors.email?.message && (
-          <p className="text-sm mt-2 text-red-500">{errors.email?.message}</p>
-        )}
-      </div>
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="otp">
-          OTP
-        </label>
-        <input
-          id="otp"
-          className="w-full text-sm px-4 py-2.5 bg-transparent block border border-zinc-800 text-zinc-50 rounded-md"
-          type="otp"
-          placeholder="8569"
-          {...register("otp")}
-        />
-        {errors.otp?.message && (
-          <p className="text-sm mt-2 text-red-500">{errors.otp?.message}</p>
-        )}
-      </div>
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="password">
-          Password
-        </label>
-        <input
-          id="password"
-          type="text"
-          placeholder="password"
-          className="w-full text-sm px-4 py-2.5 bg-transparent block border border-zinc-500 text-zinc-50 rounded-md"
-          {...register("password")}
-        />
-        {errors.password?.message && (
-          <p className="text-sm mt-2 text-red-500">
-            {errors.password?.message}
-          </p>
-        )}
-      </div>
+      <h1 className="text-xl font-semibold">Set a new password</h1>
 
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="confirmPassword">
-          Confirm Password
-        </label>
-        <input
-          id="confirmPassword"
-          type="text"
-          placeholder="confirm password"
-          className="w-full text-sm px-4 py-2.5 bg-transparent block border border-zinc-500 text-zinc-50 rounded-md"
-          {...register("confirmPassword")}
-        />
-        {errors.confirmPassword?.message && (
-          <p className="text-sm mt-2 text-red-500">
-            {errors.confirmPassword?.message}
-          </p>
-        )}
-      </div>
+      {error ? (
+        <FormMessage message={error} />
+      ) : (
+        <FormMessage message={message} isSuccess />
+      )}
 
-      <Button
-        isLoading={isLoading}
-        size="regular"
-        className="w-full border border-zinc-800"
-      >
-        Reset Password
+      <TextField
+        id="otp"
+        label={`Code sent to ${email}`}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        maxLength={6}
+        error={errors.otp?.message}
+        {...register("otp")}
+      />
+      <PasswordField
+        id="password"
+        label="New password"
+        autoComplete="new-password"
+        error={errors.password?.message}
+        {...register("password")}
+      />
+      <PasswordField
+        id="confirmPassword"
+        label="Confirm new password"
+        autoComplete="new-password"
+        error={errors.confirmPassword?.message}
+        {...register("confirmPassword")}
+      />
+
+      <Button type="submit" isLoading={isSubmitting} className="w-full">
+        Change password
       </Button>
-      {!formState.isSuccess && formState.message && (
-        <p
-          className={`w-full text-center text-sm mt-2 px-4 py-2 bg-red-100 rounded-lg opacity-90 text-red-500`}
-        >
-          {formState.message}
-        </p>
-      )}
-      {formState.isSuccess && formState.message && (
-        <p
-          className={`w-full text-center text-sm mt-2 px-4 py-2 rounded-lg bg-green-100 opacity-90 text-green-500`}
-        >
-          {formState.message}
-        </p>
-      )}
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={onBack}
+        className="w-full"
+      >
+        Use a different email
+      </Button>
     </form>
   );
 };

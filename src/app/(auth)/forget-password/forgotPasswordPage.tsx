@@ -1,28 +1,37 @@
 "use client";
 
-import Image from "next/image";
-import ForgotPasswordForm from "./forgotPasswordForm";
+import { app_Urls } from "@/core/constants/routes/app-urls";
+import Link from "next/link";
 import { useState } from "react";
-import ResetPasswordModal from "@/components/custom/resetPasswordModal";
+import ForgotPasswordForm from "./forgotPasswordForm";
+import ResetPasswordForm from "./resetPasswordForm";
 
-const ForgetPasswordPage = () => {
-  const [isOpen, setOpen] = useState<boolean>(false);
+const ForgotPasswordPage = () => {
+  // set after the code is requested
+  const [sent, setSent] = useState<{ email: string; message: string } | null>(
+    null,
+  );
 
   return (
-    <div className="w-full h-screen flex items-center justify-center bg">
-      <Image
-        src="/dark_auth_background.svg"
-        alt="Background"
-        fill
-        style={{ objectFit: "cover" }}
-        priority
-        className="-z-10"
-      />
-      <ForgotPasswordForm setOpen={setOpen} />
-
-      {isOpen && <ResetPasswordModal onClose={() => setOpen(false)} />}
-    </div>
+    <>
+      {sent ? (
+        <ResetPasswordForm
+          email={sent.email}
+          message={sent.message}
+          onBack={() => setSent(null)}
+        />
+      ) : (
+        <ForgotPasswordForm
+          onSent={(email, message) => setSent({ email, message })}
+        />
+      )}
+      <p className="mt-5 text-center text-sm">
+        <Link href={app_Urls.login} className="text-accent hover:underline">
+          Back to login
+        </Link>
+      </p>
+    </>
   );
 };
 
-export default ForgetPasswordPage;
+export default ForgotPasswordPage;
