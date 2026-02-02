@@ -1,87 +1,86 @@
 "use client";
 
 import WalletCard from "@/components/custom/walletCard";
-import WalletModal from "@/components/custom/walletModal";
 import Button from "@/components/ui/button";
-import { GetWallets } from "@/core/services/wallet/walletService";
+import ConfirmDialog from "@/components/ui/confirmDialog";
+import { EmptyState, ErrorState, Loading } from "@/components/ui/feedback";
+import Modal from "@/components/ui/modal";
+import PageHeader from "@/components/ui/pageHeader";
+import { DeleteWallet, GetWallets } from "@/core/services/wallet/walletService";
+import useFetch from "@/hooks/use-fetch";
 import { AddWalletResponse } from "@/schema/wallet/models/responseModels";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import WalletForm from "./walletForm";
 
-// const data: WalletCardType[] = [
-//   {
-//     accountHoldersName: "Arqam Afaq",
-//     accountNumber: "**** **** **** 1052",
-//     bankName: "Bank Of America",
-//     currentBalance: "15245",
-//   },
-//   {
-//     accountHoldersName: "Sarah Johnson",
-//     accountNumber: "**** **** **** 8391",
-//     bankName: "Chase Bank",
-//     currentBalance: "9840",
-//   },
-//   {
-//     accountHoldersName: "Michael Lee",
-//     accountNumber: "**** **** **** 4726",
-//     bankName: "Wells Fargo",
-//     currentBalance: "23110",
-//   },
-//   {
-//     accountHoldersName: "Maryam Khan",
-//     accountNumber: "**** **** **** 6603",
-//     bankName: "Citibank",
-//     currentBalance: "5475",
-//   },
-//   {
-//     accountHoldersName: "Daniel Martinez",
-//     accountNumber: "**** **** **** 1189",
-//     bankName: "Capital One",
-//     currentBalance: "18990",
-//   },
-// ];
+type Dialog =
+  | { type: "add" }
+  | { type: "edit" | "delete"; wallet: AddWalletResponse };
 
 const WalletPage = () => {
-  const [wallet, setWallet] = useState<boolean>();
+  const { data: wallets, error, isLoading, reload } = useFetch(GetWallets);
+  const [dialog, setDialog] = useState<Dialog | null>(null);
 
-  const [wallets, setWallets] = useState<AddWalletResponse[]>([]);
+  const close = () => setDialog(null);
 
-
-
-  useEffect(() => {
-    const fetchWallets = async () => {
-      const data = await GetWallets();
-
-      if (data.isSuccess) {
-        setWallets(data.data);
-      }
-    };
-
-    fetchWallets();
-  }, []);
-
-  function openWallet() {
-    setWallet(!wallet);
+  function closeAndReload() {
+    close();
+    reload();
   }
 
   return (
-    <div>
-      <header className="w-full flex justify-between items-center mb-4">
-        <div className="flex items-center gap-1">
-        <p className="text-xl font-bold">Wallet</p>
-        </div>
-        <Button variant="secondary" size="small" onClick={openWallet}>
-          Create Wallet
+    <>
+      <PageHeader title="Wallets">
+        <Button
+          type="button"
+          size="small"
+          onClick={() => setDialog({ type: "add" })}
+        >
+          Add wallet
         </Button>
-      </header>
+      </PageHeader>
 
-      <section id="sliding-cards" className="flex gap-6 flex-wrap">
-        {wallets.map((item, index) => (
-          <WalletCard data={item} key={index} />
-        ))}
+      {isLoading && <Loading />}
+      {error && <ErrorState message={error} onRetry={reload} />}
+      {wallets?.length === 0 && (
+        <EmptyState
+          title="No wallets yet"
+          description="Add a bank account or cash wallet to start recording transactions."
+        />
+      )}
 
-        {wallet ? <WalletModal onClose={openWallet} /> : ""}
-      </section>
-    </div>
+      {wallets && (
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {wallets.map((wallet) => (
+            <WalletCard
+              key={wallet.id}
+              data={wallet}
+              onEdit={() => setDialog({ type: "edit", wallet })}
+              onDelete={() => setDialog({ type: "delete", wallet })}
+            />
+          ))}
+        </section>
+      )}
+
+      {dialog?.type === "add" && (
+        <Modal title="Add wallet" onClose={close}>
+          <WalletForm onSaved={closeAndReload} />
+        </Modal>
+      )}
+      {dialog?.type === "edit" && (
+        <Modal title="Edit wallet" onClose={close}>
+          <WalletForm wallet={dialog.wallet} onSaved={closeAndReload} />
+        </Modal>
+      )}
+      {dialog?.type === "delete" && (
+        <ConfirmDialog
+          title={`Delete ${dialog.wallet.bankName}?`}
+          description="Its balance is removed from your total. Past transactions are kept."
+          onConfirm={() => DeleteWallet(dialog.wallet.id)}
+          onClose={close}
+          onDeleted={closeAndReload}
+        />
+      )}
+    </>
   );
 };
 

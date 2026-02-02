@@ -1,149 +1,96 @@
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { FormStateType } from "@/lib/formState";
-
+import Button from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/feedback";
+import { TextField } from "@/components/ui/field";
+import { AddWallet, UpdateWallet } from "@/core/services/wallet/walletService";
 import {
   AddWalletFormInput,
   AddWalletRequest,
   addWalletSchema,
 } from "@/schema/wallet/addWalletSchema";
-import { AddWallet } from "@/core/services/wallet/walletService";
-import Button from "@/components/ui/button";
+import { AddWalletResponse } from "@/schema/wallet/models/responseModels";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 
-const WalletForm = () => {
-  const [formState, setFormState] = useState<FormStateType>({
-    message: "",
-    isSuccess: false,
-  });
-  const [isLoading, setLoading] = useState<boolean>(false);
+interface Props {
+  wallet?: AddWalletResponse; // only when editing
+  onSaved: () => void;
+}
+
+const WalletForm = ({ wallet, onSaved }: Props) => {
+  const [error, setError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<
-    AddWalletFormInput, // INPUT (strings)
-    unknown,
-    AddWalletRequest // OUTPUT (numbers after transform)
-  >({
+    formState: { errors, isSubmitting },
+  } = useForm<AddWalletFormInput, unknown, AddWalletRequest>({
     resolver: zodResolver(addWalletSchema),
+    defaultValues: wallet && {
+      bankName: wallet.bankName,
+      accountHolderName: wallet.accountHolderName,
+      accountNumber: wallet.accountNumber,
+      totalMoney: wallet.totalMoney.toString(),
+    },
   });
 
-  async function Submit(data: AddWalletRequest) {
-    setLoading(true);
-    const res = await AddWallet(data);
+  async function submit(data: AddWalletRequest) {
+    const res = wallet
+      ? await UpdateWallet(wallet.id, data)
+      : await AddWallet(data);
 
     if (res.isSuccess) {
-      setLoading(false);
-      reset();
-      setFormState({ message: res.message, isSuccess: true });
+      onSaved();
     } else {
-      setLoading(false);
-      setFormState({ message: res.problemDetails.title, isSuccess: false });
+      setError(res.problemDetails.title);
     }
   }
+
   return (
     <form
-      onSubmit={handleSubmit(Submit)}
-      className="w-full flex flex-col gap-8 items-center justify-center mt-5"
+      noValidate
+      onSubmit={handleSubmit(submit)}
+      className="flex flex-col gap-5"
     >
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="bankName">
-          Bank Name
-        </label>
-        <input
-          id="bankName"
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          type="text"
-          placeholder="Bank Of America"
-          {...register("bankName")}
-        />
-        {errors.bankName?.message && (
-          <p className="text-xs p-1 text-red-500">{errors.bankName.message}</p>
-        )}
-      </div>
-
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="accountHolderName">
-          Account Holder&apos;s Name
-        </label>
-        <input
-          id="accountHolderName"
-          type="text"
-          placeholder="John Carter"
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          {...register("accountHolderName")}
-        />
-        {errors.accountHolderName?.message && (
-          <p className="text-xs p-1 text-red-500">
-            {errors.accountHolderName?.message}
-          </p>
-        )}
-      </div>
-
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="accountNumber">
-          Account Number
-        </label>
-        <input
+      <TextField
+        id="bankName"
+        label="Bank name"
+        placeholder="Bank of America"
+        error={errors.bankName?.message}
+        {...register("bankName")}
+      />
+      <TextField
+        id="accountHolderName"
+        label="Account holder's name"
+        placeholder="John Carter"
+        error={errors.accountHolderName?.message}
+        {...register("accountHolderName")}
+      />
+      <div className="flex gap-4">
+        <TextField
           id="accountNumber"
-          type="number"
-          placeholder="Enter last 4 digits only"
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
+          label="Last 4 digits"
+          inputMode="numeric"
+          maxLength={4}
+          placeholder="1052"
+          error={errors.accountNumber?.message}
           {...register("accountNumber")}
         />
-        {errors.accountNumber?.message && (
-          <p className="text-xs p-1 text-red-500">
-            {errors.accountNumber?.message}
-          </p>
-        )}
-      </div>
-
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="totalMoney">
-          Balance
-        </label>
-        <input
+        <TextField
           id="totalMoney"
-          type="text"
+          label="Balance"
           inputMode="decimal"
           placeholder="1052.00"
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
+          error={errors.totalMoney?.message}
           {...register("totalMoney")}
         />
-        {errors.totalMoney?.message && (
-          <p className="text-xs p-1 text-red-500">
-            {errors.totalMoney?.message}
-          </p>
-        )}
       </div>
 
-      <Button
-        variant="secondary"
-        size="small"
-        className="w-full"
-        type="submit"
-        isLoading={isLoading}
-      >
-        Add
-      </Button>
+      <FormMessage message={error} />
 
-      {!formState.isSuccess && formState.message && (
-        <p
-          className={`w-full text-center text-xs p-1 px-4 py-2 bg-red-100 rounded-lg opacity-90 text-red-500`}
-        >
-          {formState.message}
-        </p>
-      )}
-      {formState.isSuccess && formState.message && (
-        <p
-          className={`w-full text-center text-xs p-1 px-4 py-2 rounded-lg bg-green-100 opacity-90 text-green-500`}
-        >
-          {formState.message}
-        </p>
-      )}
+      <Button type="submit" isLoading={isSubmitting} className="w-full">
+        {wallet ? "Save changes" : "Add wallet"}
+      </Button>
     </form>
   );
 };

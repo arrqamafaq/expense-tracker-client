@@ -1,11 +1,7 @@
 import WalletPage from "./walletPage";
 
 const Wallet = () => {
-  return (
-    <div>
-      <WalletPage />
-    </div>
-  );
+  return <WalletPage />;
 };
 
 export default Wallet;
