@@ -1,27 +1,45 @@
+"use client";
+
+import { app_Urls } from "@/core/constants/routes/app-urls";
 import { CategoryLimitResponse } from "@/schema/category/models/responseModels";
-import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import CategoryLimitCard from "../custom/categoryLimitCard";
-import { GetCategoriesWithLimits } from "@/core/services/category/categoryService";
+import Card from "../ui/card";
 
-const CategoryLimits = () => {
-  const [categories, setCategories] = useState<CategoryLimitResponse[]>([]);
+interface Props {
+  categories: CategoryLimitResponse[] | null;
+  error: string | null;
+}
 
-  useEffect(() => {
-    const getCategories = async () => {
-      const data = await GetCategoriesWithLimits();
-      if (data.isSuccess) {
-        setCategories(data.data);
-      }
-    };
-    getCategories();
-  }, []);
-
+const CategoryLimits = ({ categories, error }: Props) => {
   return (
-    <div className="flex flex-col gap-2">
-      {categories.map((category, index) => (
-        <CategoryLimitCard key={index} category={category} />
-      ))}
-    </div>
+    <section>
+      <h2 className="mb-3 font-semibold">Limits this month</h2>
+      <Card>
+        {error && <p className="p-4 text-sm text-danger">{error}</p>}
+        {!error && !categories && (
+          <p className="p-4 text-sm text-muted">Loading</p>
+        )}
+        {categories?.length === 0 && (
+          <p className="p-4 text-sm text-muted">
+            No limits set.{" "}
+            <Link
+              href={app_Urls.category}
+              className="text-accent hover:underline"
+            >
+              Set one on a category
+            </Link>
+          </p>
+        )}
+        {categories && categories.length > 0 && (
+          <ul className="divide-y divide-line">
+            {categories.map((category) => (
+              <CategoryLimitCard key={category.id} category={category} />
+            ))}
+          </ul>
+        )}
+      </Card>
+    </section>
   );
 };
 

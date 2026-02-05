@@ -15,6 +15,26 @@ export const AddCategory = async (
   return data.data;
 };
 
+export const UpdateCategory = async (
+  id: string,
+  model: AddCategoryRequest
+): Promise<Result<AddCategoryResponse>> => {
+  const data = await apiClient.put<Result<AddCategoryResponse>>(
+    `${api_Urls.addCategory}/${id}`,
+    model
+  );
+
+  return data.data;
+};
+
+export const DeleteCategory = async (id: string): Promise<Result<string>> => {
+  const data = await apiClient.delete<Result<string>>(
+    `${api_Urls.addCategory}/${id}`
+  );
+
+  return data.data;
+};
+
 export const GetAllCategories = async (): Promise<
   Result<AddCategoryResponse[]>
 > => {

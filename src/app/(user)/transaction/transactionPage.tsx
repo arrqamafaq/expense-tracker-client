@@ -10,9 +10,12 @@ import GetTransfersPage from "@/components/pages/transfer";
 import Button from "@/components/ui/button";
 import { TransactionType } from "@/enums/enums";
 import { getEnumOptions } from "@/lib/enumToArray";
+import { GetCategoriesWithLimits } from "@/core/services/category/categoryService";
+import useFetch from "@/hooks/use-fetch";
 import { useState } from "react";
 
 const TransactionPage = () => {
+  const limits = useFetch(GetCategoriesWithLimits);
   const [transaction, setTransaction] = useState<boolean>(false);
   const [filter, setFilter] = useState<TransactionType>(TransactionType.All);
 
@@ -66,10 +69,7 @@ const TransactionPage = () => {
           </div>
         </div>
         <div className="grow">
-          <div className="mb-4 text-base font-semibold py-2">
-            Category Limits
-          </div>
-          <CategoryLimits />
+          <CategoryLimits categories={limits.data} error={limits.error} />
         </div>
       </section>
 

@@ -1,3 +1,5 @@
+import { cn } from "@/lib/cn";
+import { formatMoney } from "@/lib/format";
 import { CategoryLimitResponse } from "@/schema/category/models/responseModels";
 
 interface Props {
@@ -8,32 +10,37 @@ const CategoryLimitCard = ({ category }: Props) => {
   const remaining = category.limit - category.quotaSpent;
   const percentage = Math.min(
     (category.quotaSpent / category.limit) * 100,
-    100
+    100,
   );
+  const isOver = remaining < 0;
 
   return (
-    <div className="w-full bg-zinc-900 rounded-xl px-6 py-2 flex items-center gap-2">
-      {/* Icon */}
-      <div className="w-11 h-11 flex items-center justify-center rounded-full bg-zinc-800 text-base">
-        {category.icon}
+    <li className="px-4 py-3">
+      <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
+        <span className="min-w-0 truncate font-medium">
+          <span aria-hidden>{category.icon}</span> {category.name}
+        </span>
+        <span
+          className={cn(
+            "shrink-0 tabular-nums",
+            isOver ? "text-danger" : "text-muted",
+          )}
+        >
+          {formatMoney(Math.abs(remaining))} {isOver ? "over" : "left"}
+        </span>
       </div>
-
-      {/* Content */}
-      <div className="flex-1">
-        <div className="flex justify-between items-center mb-2">
-          <p className="text-white font-medium text-sm">{category.name}</p>
-          <p className="text-zinc-300 text-xs">{remaining.toFixed(2)} left</p>
-        </div>
-
-        {/* Progress bar */}
-        <div className="w-full h-1 bg-zinc-700 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-white"
-            style={{ width: `${percentage}%` }}
-          />
-        </div>
+      <div
+        role="progressbar"
+        aria-label={`${category.name} limit used`}
+        aria-valuenow={Math.round(percentage)}
+        className="h-1.5 overflow-hidden rounded-full bg-sunken"
+      >
+        <div
+          className={cn("h-full rounded-full", isOver ? "bg-danger" : "bg-accent")}
+          style={{ width: `${percentage}%` }}
+        />
       </div>
-    </div>
+    </li>
   );
 };
 
