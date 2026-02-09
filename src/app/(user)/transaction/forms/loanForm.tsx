@@ -1,260 +1,181 @@
-import { FormStateType } from "@/lib/formState";
 import Button from "@/components/ui/button";
-import { AddLoan } from "@/core/services/transaction/loanService";
-import { GetWallets } from "@/core/services/wallet/walletService";
+import { FormMessage } from "@/components/ui/feedback";
+import { SelectField, TextField } from "@/components/ui/field";
+import {
+  AddLoan,
+  GetLoanAttachment,
+  UpdateLoan,
+} from "@/core/services/transaction/loanService";
 import { LoanType } from "@/enums/enums";
 import { getEnumOptions } from "@/lib/enumToArray";
-import { AddLoanSchema } from "@/schema/loan/addLoanSchema";
 import {
   AddLoanFormInput,
   AddLoanRequest,
-} from "@/schema/loan/models/requestModels";
+  AddLoanSchema,
+} from "@/schema/loan/addLoanSchema";
+import { LoanResponse } from "@/schema/loan/models/responseModels";
 import { AddWalletResponse } from "@/schema/wallet/models/responseModels";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import WalletSelect from "./walletSelect";
 
-const LoanForm = () => {
-  const [formState, setFormState] = useState<FormStateType>({
-    isSuccess: false,
-    message: "",
-  });
+interface Props {
+  loan?: LoanResponse; // only when editing
+  wallets: AddWalletResponse[];
+  onSaved: () => void;
+}
 
-  const [isLoading, setLoading] = useState<boolean>(false);
+// date input needs yyyy-mm-dd, dates are saved as UTC midnight
+const toDateInput = (date?: string | null) => date?.slice(0, 10) ?? "";
 
-  const [wallets, setWallets] = useState<AddWalletResponse[]>([]);
-
-  useEffect(() => {
-    const fetchWallets = async () => {
-      const data = await GetWallets();
-
-      if (data.isSuccess) {
-        setWallets(data.data);
-      }
-    };
-
-    fetchWallets();
-  }, []);
+const LoanForm = ({ loan, wallets, onSaved }: Props) => {
+  const [error, setError] = useState<string | null>(null);
+  const [isDownloading, setDownloading] = useState(false);
 
   const {
     register,
-    reset,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<AddLoanFormInput, unknown, AddLoanRequest>({
     resolver: zodResolver(AddLoanSchema),
+    defaultValues: {
+      amount: loan?.amount.toString() ?? "",
+      fullName: loan?.fullName ?? "",
+      bankAccountId: loan?.bankAccountId ?? "",
+      loanType: loan?.loanType.toString() ?? "",
+      loanDate: toDateInput(loan?.loanDate),
+      dueDate: toDateInput(loan?.dueDate),
+      notes: loan?.notes ?? "",
+    },
   });
 
-  async function Submit(data: AddLoanRequest) {
-    setLoading(true);
-
-    const formData = new FormData();
-    formData.append("amount", data.amount.toString());
-    formData.append("bankAccountId", data.bankAccountId.toString());
-    formData.append("fullName", data.fullName.toString());
-    if (data.dueDate) formData.append("dueDate", data.dueDate.toISOString());
-    formData.append("loanDate", new Date(data.loanDate).toISOString());
-    formData.append("loanType", data.loanType.toString());
-    formData.append("notes", data.notes?.toString() || "");
-    if (data.attachmentFile)
-      formData.append("attachmentFile", data.attachmentFile);
-
-    const res = await AddLoan(formData);
+  async function submit(data: AddLoanRequest) {
+    const res = loan
+      ? await UpdateLoan(loan.transactionId, data)
+      : await AddLoan(data);
 
     if (res.isSuccess) {
-      setLoading(false);
-      reset();
-      setFormState({ message: res.message, isSuccess: true });
+      onSaved();
     } else {
-      setLoading(false);
-      setFormState({ message: res.problemDetails.title, isSuccess: false });
+      setError(res.problemDetails.title);
     }
+  }
+
+  async function download(transactionId: string) {
+    setDownloading(true);
+    const file = await GetLoanAttachment(transactionId);
+    setDownloading(false);
+
+    if (!file) {
+      setError("Failed to download the attachment");
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = `loan-attachment.${file.type.split("/")[1]}`;
+    link.click();
+    URL.revokeObjectURL(link.href);
   }
 
   return (
     <form
-      onSubmit={handleSubmit(Submit)}
-      className="w-full flex flex-col gap-8 items-center justify-center mt-5"
+      noValidate
+      onSubmit={handleSubmit(submit)}
+      className="flex flex-col gap-5"
     >
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="bankAccountId">
-          Select Wallet
-        </label>
-
-        <select
-          id="bankAccountId"
-          className="w-full text-sm px-2 py-1.5 bg-zinc-950 block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          {...register("bankAccountId")}
+      <div className="flex gap-4">
+        <SelectField
+          id="loanType"
+          label="Loan type"
+          error={errors.loanType?.message}
+          {...register("loanType")}
         >
-          {/* <option disabled>Select option</option> */}
-          {wallets.map((item, index) => (
-            <option value={item.id} key={index}>
-              {item.bankName} (**** {item.accountNumber})
+          <option value="">Select type</option>
+          {getEnumOptions<LoanType>(LoanType).map((type) => (
+            <option key={type.value} value={type.value}>
+              {type.label}
             </option>
           ))}
-        </select>
-        {errors.bankAccountId?.message && (
-          <p className="text-xs p-1 text-red-500">
-            {errors.bankAccountId.message}
-          </p>
-        )}
-      </div>
-
-      <div className="flex justify-between w-full gap-2">
-        <div className="w-full">
-          <label className="block mb-2 text-base" htmlFor="loanType">
-            Select Loan Type
-          </label>
-          <select
-            id="loanType"
-            className="w-full text-sm px-2 py-1.5 bg-zinc-950 block border-2 border-zinc-500 text-zinc-50 rounded-md"
-            {...register("loanType", { valueAsNumber: true })}
-          >
-            <option value="" disabled>
-              Select option
-            </option>
-
-            {getEnumOptions(LoanType).map((type) => (
-              <option key={type.value} value={type.value}>
-                {type.label}
-              </option>
-            ))}
-          </select>
-          {errors.loanType?.message && (
-            <p className="text-xs p-1 text-red-500">
-              {errors.loanType?.message}
-            </p>
-          )}
-        </div>
-        <div className="w-full">
-          <label className="block mb-2 text-base" htmlFor="amount">
-            Amount
-          </label>
-          <input
-            id="amount"
-            type="text"
-            inputMode="decimal"
-            placeholder="1052.00"
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-            {...register("amount")}
-          />
-          {errors.amount?.message && (
-            <p className="text-xs p-1 text-red-500">{errors.amount?.message}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="fullName">
-          Name
-        </label>
-        <input
-          id="fullName"
-          type="text"
-          placeholder="John Carter .."
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          {...register("fullName")}
+        </SelectField>
+        <TextField
+          id="amount"
+          label="Amount"
+          inputMode="decimal"
+          placeholder="1052.00"
+          error={errors.amount?.message}
+          {...register("amount")}
         />
-        {errors.fullName?.message && (
-          <p className="text-xs p-1 text-red-500">{errors.fullName?.message}</p>
-        )}
       </div>
-
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="notes">
-          Note
-        </label>
-        <input
-          id="notes"
-          type="text"
-          placeholder="Client UX project..."
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          {...register("notes")}
+      <TextField
+        id="fullName"
+        label="Lent to or borrowed from"
+        placeholder="John Carter"
+        error={errors.fullName?.message}
+        {...register("fullName")}
+      />
+      <WalletSelect
+        id="bankAccountId"
+        label="Wallet"
+        wallets={wallets}
+        error={errors.bankAccountId?.message}
+        {...register("bankAccountId")}
+      />
+      <div className="flex flex-col gap-5 sm:flex-row sm:gap-4">
+        <TextField
+          id="loanDate"
+          label="Loan date"
+          type="date"
+          error={errors.loanDate?.message}
+          {...register("loanDate")}
         />
-        {errors.notes?.message && (
-          <p className="text-xs p-1 text-red-500">{errors.notes?.message}</p>
-        )}
+        <TextField
+          id="dueDate"
+          label="Due date (optional)"
+          type="date"
+          error={errors.dueDate?.message}
+          {...register("dueDate")}
+        />
       </div>
-
-      <div className="flex gap-2 w-full justify-between">
-        <div className="w-full">
-          <label className="block mb-2 text-base" htmlFor="loanDate">
-            Loan Date
-          </label>
-          <input
-            id="loanDate"
-            type="date"
-            placeholder="27-03-2025"
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-            {...register("loanDate")}
-          />
-          {errors.loanDate?.message && (
-            <p className="text-xs p-1 text-red-500">
-              {errors.loanDate?.message}
-            </p>
-          )}
-        </div>
-        <div className="w-full">
-          <label className="block mb-2 text-base" htmlFor="dueDate">
-            Due Date
-          </label>
-          <input
-            id="dueDate"
-            type="date"
-            placeholder="Client UX project..."
-            className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-            {...register("dueDate")}
-          />
-          {errors.dueDate?.message && (
-            <p className="text-xs p-1 text-red-500">
-              {errors.dueDate?.message}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="attachmentFile">
-          Attachment File
-        </label>
-        <input
+      <TextField
+        id="notes"
+        label="Note (optional)"
+        error={errors.notes?.message}
+        {...register("notes")}
+      />
+      <div>
+        <TextField
           id="attachmentFile"
+          label={
+            loan?.fileId
+              ? "Replace attachment (optional)"
+              : "Attachment (optional, PNG, JPG or PDF under 250KB)"
+          }
           type="file"
-          placeholder="Client UX project..."
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
+          accept="image/png,image/jpeg,application/pdf"
+          error={errors.attachmentFile?.message}
           {...register("attachmentFile")}
         />
-        {errors.attachmentFile?.message && (
-          <p className="text-xs p-1 text-red-500">
-            {errors.attachmentFile?.message?.toString()}
-          </p>
+        {loan?.fileId && (
+          <Button
+            type="button"
+            variant="secondary"
+            size="small"
+            className="mt-2"
+            isLoading={isDownloading}
+            onClick={() => download(loan.transactionId)}
+          >
+            Download attachment
+          </Button>
         )}
       </div>
 
-      <Button
-        variant="secondary"
-        size="small"
-        className="w-full"
-        type="submit"
-        isLoading={isLoading}
-      >
-        Add
-      </Button>
+      <FormMessage message={error} />
 
-      {!formState.isSuccess && formState.message && (
-        <p
-          className={`w-full text-center text-xs p-1 px-4 py-2 bg-red-100 rounded-lg opacity-90 text-red-500`}
-        >
-          {formState.message}
-        </p>
-      )}
-      {formState.isSuccess && formState.message && (
-        <p
-          className={`w-full text-center text-xs p-1 px-4 py-2 rounded-lg bg-green-100 opacity-90 text-green-500`}
-        >
-          {formState.message}
-        </p>
-      )}
+      <Button type="submit" isLoading={isSubmitting} className="w-full">
+        {loan ? "Save changes" : "Add loan"}
+      </Button>
     </form>
   );
 };

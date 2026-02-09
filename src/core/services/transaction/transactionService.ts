@@ -1,20 +1,33 @@
 import { api_Urls } from "@/core/constants/routes/api-urls";
 import { Result } from "@/core/utils/resultResponse";
+import { TransactionType } from "@/enums/enums";
 import { apiClient } from "@/lib/axios";
-import { GetTransactionSortFilter } from "@/schema/transaction/models/requestModels";
 import { TransactionBasicResponse } from "@/schema/transaction/models/responseModels";
 
-export interface ParamsProp {
-  params: GetTransactionSortFilter;
-}
+const typeUrls: Record<TransactionType, string> = {
+  [TransactionType.Income]: api_Urls.addIncome,
+  [TransactionType.Expense]: api_Urls.addExpense,
+  [TransactionType.Transfer]: api_Urls.addTransfer,
+  [TransactionType.Loan]: api_Urls.addLoan,
+};
 
-export const GetAllTransactions = async ({
-  params,
-}: ParamsProp): Promise<Result<TransactionBasicResponse[]>> => {
-  const data = await apiClient.get<Result<TransactionBasicResponse[]>>(
+// latest first
+export const GetAllTransactions = async (): Promise<
+  Result<TransactionBasicResponse[]>
+> => {
+  const res = await apiClient.get<Result<TransactionBasicResponse[]>>(
     api_Urls.getTransactions,
-    { params }
   );
 
-  return data.data;
+  return res.data;
+};
+
+export const DeleteTransaction = async (
+  transaction: TransactionBasicResponse,
+): Promise<Result<string>> => {
+  const res = await apiClient.delete<Result<string>>(
+    `${typeUrls[transaction.transactionType]}/${transaction.id}`,
+  );
+
+  return res.data;
 };

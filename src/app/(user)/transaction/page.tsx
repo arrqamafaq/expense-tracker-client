@@ -1,12 +1,7 @@
-
 import TransactionPage from "./transactionPage";
 
 const Transaction = () => {
-  return (
-    <div className="w-full h-full">
-      <TransactionPage />
-    </div>
-  );
+  return <TransactionPage />;
 };
 
 export default Transaction;

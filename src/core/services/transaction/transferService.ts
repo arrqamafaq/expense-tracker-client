@@ -1,28 +1,38 @@
 import { api_Urls } from "@/core/constants/routes/api-urls";
 import { Result } from "@/core/utils/resultResponse";
 import { apiClient } from "@/lib/axios";
-import { AddTransferRequest } from "@/schema/transfer/models/requestModels";
-import { AddTransferResponse } from "@/schema/transfer/models/responseModels";
-import { ParamsProp } from "./transactionService";
+import { AddTransferRequest } from "@/schema/transfer/addTransferSchema";
+import { TransferResponse } from "@/schema/transfer/models/responseModels";
 
 export const AddTransfer = async (
-  model: AddTransferRequest
-): Promise<Result<AddTransferResponse>> => {
-  const data = await apiClient.post<Result<AddTransferResponse>>(
+  model: AddTransferRequest,
+): Promise<Result<TransferResponse>> => {
+  const res = await apiClient.post<Result<TransferResponse>>(
     api_Urls.addTransfer,
-    model
+    model,
   );
 
-  return data.data;
+  return res.data;
 };
 
-export const GetAllTransfers = async ({
-  params,
-}: ParamsProp): Promise<Result<AddTransferResponse[]>> => {
-  const data = await apiClient.get<Result<AddTransferResponse[]>>(
-    api_Urls.addTransfer,
-    { params }
+export const UpdateTransfer = async (
+  transactionId: string,
+  model: AddTransferRequest,
+): Promise<Result<TransferResponse>> => {
+  const res = await apiClient.put<Result<TransferResponse>>(
+    `${api_Urls.addTransfer}/${transactionId}`,
+    model,
   );
 
-  return data.data;
+  return res.data;
+};
+
+export const GetTransfer = async (
+  transactionId: string,
+): Promise<Result<TransferResponse>> => {
+  const res = await apiClient.get<Result<TransferResponse>>(
+    `${api_Urls.addTransfer}/${transactionId}`,
+  );
+
+  return res.data;
 };

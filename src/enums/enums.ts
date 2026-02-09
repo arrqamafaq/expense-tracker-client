@@ -8,5 +8,4 @@ export enum TransactionType {
   Expense = 2,
   Transfer = 3,
   Loan = 4,
-  All = 5,
 }

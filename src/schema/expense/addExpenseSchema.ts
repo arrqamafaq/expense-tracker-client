@@ -1,20 +1,16 @@
 import z from "zod";
+import { positiveMoneySchema } from "../common/moneySchema";
 
 export const AddExpenseSchema = z.object({
   notes: z.string().trim().optional(),
-  description: z.string().trim().nonempty("Expense desciption is required"),
-  categoryId: z
-    .string()
-    .trim()
-    .nonempty("Category to add expense to is required"),
-  bankAccountId: z.string().trim().nonempty("Wallet to spend from is required"),
-  amount: z
-    .string()
-    .min(1, "Amount is required")
-    .refine(
-      (val) => /^\d*(\.\d+)?$/.test(val),
-      "Balance must be a valid decimal number"
-    )
-    .transform((val) => Number(val))
-    .refine((val) => val >= 0, "Can't be negative"),
+  description: z.string().trim().nonempty("Description is required"),
+  categoryId: z.string().nonempty("Select a category"),
+  bankAccountId: z.string().nonempty("Select a wallet"),
+  amount: positiveMoneySchema,
 });
+
+// what the FORM provides - to be used in resolver
+export type AddExpenseFormInput = z.input<typeof AddExpenseSchema>;
+
+// what you get AFTER validation
+export type AddExpenseRequest = z.output<typeof AddExpenseSchema>;

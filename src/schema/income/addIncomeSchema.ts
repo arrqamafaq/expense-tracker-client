@@ -1,19 +1,15 @@
 import z from "zod";
+import { positiveMoneySchema } from "../common/moneySchema";
 
 export const AddIncomeSchema = z.object({
   notes: z.string().trim().optional(),
-  IncomeSource: z.string().trim().nonempty("Income source is required"),
-  BankAccountId: z
-    .string()
-    .trim()
-    .nonempty("Wallet to add money to is required"),
-  amount: z
-    .string()
-    .min(1, "Amount is required")
-    .refine(
-      (val) => /^\d*(\.\d+)?$/.test(val),
-      "Balance must be a valid decimal number"
-    )
-    .transform((val) => Number(val))
-    .refine((val) => val >= 0, "Can't be negative"),
+  incomeSource: z.string().trim().nonempty("Income source is required"),
+  bankAccountId: z.string().nonempty("Select a wallet"),
+  amount: positiveMoneySchema,
 });
+
+// what the FORM provides - to be used in resolver
+export type AddIncomeFormInput = z.input<typeof AddIncomeSchema>;
+
+// what you get AFTER validation
+export type AddIncomeRequest = z.output<typeof AddIncomeSchema>;

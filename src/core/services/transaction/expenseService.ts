@@ -1,28 +1,38 @@
 import { api_Urls } from "@/core/constants/routes/api-urls";
 import { Result } from "@/core/utils/resultResponse";
 import { apiClient } from "@/lib/axios";
-import { AddExpenseRequest } from "@/schema/expense/models/requestModels";
-import { AddExpenseResponse } from "@/schema/expense/models/responseModels";
-import { ParamsProp } from "./transactionService";
+import { AddExpenseRequest } from "@/schema/expense/addExpenseSchema";
+import { ExpenseResponse } from "@/schema/expense/models/responseModels";
 
 export const AddExpense = async (
-  model: AddExpenseRequest
-): Promise<Result<AddExpenseResponse>> => {
-  const data = await apiClient.post<Result<AddExpenseResponse>>(
+  model: AddExpenseRequest,
+): Promise<Result<ExpenseResponse>> => {
+  const res = await apiClient.post<Result<ExpenseResponse>>(
     api_Urls.addExpense,
-    model
+    model,
   );
 
-  return data.data;
+  return res.data;
 };
 
-export const GetAllExpenses = async ({
-  params,
-}: ParamsProp): Promise<Result<AddExpenseResponse[]>> => {
-  const data = await apiClient.get<Result<AddExpenseResponse[]>>(
-    api_Urls.addExpense,
-    { params }
+export const UpdateExpense = async (
+  transactionId: string,
+  model: AddExpenseRequest,
+): Promise<Result<ExpenseResponse>> => {
+  const res = await apiClient.put<Result<ExpenseResponse>>(
+    `${api_Urls.addExpense}/${transactionId}`,
+    model,
   );
 
-  return data.data;
+  return res.data;
+};
+
+export const GetExpense = async (
+  transactionId: string,
+): Promise<Result<ExpenseResponse>> => {
+  const res = await apiClient.get<Result<ExpenseResponse>>(
+    `${api_Urls.addExpense}/${transactionId}`,
+  );
+
+  return res.data;
 };

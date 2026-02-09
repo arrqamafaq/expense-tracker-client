@@ -1,199 +1,107 @@
-import { FormStateType } from "@/lib/formState";
 import Button from "@/components/ui/button";
-import { AddTransfer } from "@/core/services/transaction/transferService";
-import { GetWallets } from "@/core/services/wallet/walletService";
-import { AddTransferSchema } from "@/schema/transfer/addTransferSchema";
+import { FormMessage } from "@/components/ui/feedback";
+import { TextField } from "@/components/ui/field";
+import {
+  AddTransfer,
+  UpdateTransfer,
+} from "@/core/services/transaction/transferService";
 import {
   AddTransferFormInput,
   AddTransferRequest,
-} from "@/schema/transfer/models/requestModels";
+  AddTransferSchema,
+} from "@/schema/transfer/addTransferSchema";
+import { TransferResponse } from "@/schema/transfer/models/responseModels";
 import { AddWalletResponse } from "@/schema/wallet/models/responseModels";
-
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import WalletSelect from "./walletSelect";
 
-const TransferForm = () => {
-  const [formState, setFormState] = useState<FormStateType>({
-    isSuccess: false,
-    message: "",
-  });
-  const [wallets, setWallets] = useState<AddWalletResponse[]>([]);
+interface Props {
+  transfer?: TransferResponse; // only when editing
+  wallets: AddWalletResponse[];
+  onSaved: () => void;
+}
 
-  useEffect(() => {
-    const fetchWallets = async () => {
-      const data = await GetWallets();
-
-      if (data.isSuccess) {
-        setWallets(data.data);
-      }
-    };
-
-    fetchWallets();
-  }, []);
-
-  const [isLoading, setLoading] = useState<boolean>(false);
+const TransferForm = ({ transfer, wallets, onSaved }: Props) => {
+  const [error, setError] = useState<string | null>(null);
 
   const {
     register,
-    reset,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<AddTransferFormInput, unknown, AddTransferRequest>({
     resolver: zodResolver(AddTransferSchema),
+    defaultValues: {
+      amount: transfer?.amount.toString() ?? "",
+      description: transfer?.description ?? "",
+      fromId: transfer?.fromId ?? "",
+      toId: transfer?.toId ?? "",
+      notes: transfer?.notes ?? "",
+    },
   });
 
-  async function Submit(data: AddTransferRequest) {
-    setLoading(true);
-    if (data.fromId === data.toId) {
-      setFormState({
-        message: "can't transfer to same account",
-        isSuccess: false,
-      });
-      setLoading(false);
-      return;
-    }
-
-    const res = await AddTransfer(data);
+  async function submit(data: AddTransferRequest) {
+    const res = transfer
+      ? await UpdateTransfer(transfer.transactionId, data)
+      : await AddTransfer(data);
 
     if (res.isSuccess) {
-      setLoading(false);
-      reset();
-      setFormState({ message: res.message, isSuccess: true });
+      onSaved();
     } else {
-      setLoading(false);
-      setFormState({ message: res.problemDetails.title, isSuccess: false });
+      setError(res.problemDetails.title);
     }
   }
+
   return (
     <form
-      onSubmit={handleSubmit(Submit)}
-      className="w-full flex flex-col gap-8 items-center justify-center mt-5"
+      noValidate
+      onSubmit={handleSubmit(submit)}
+      className="flex flex-col gap-5"
     >
-      <div className="flex w-full gap-1">
-        <div className="w-full">
-          <label className="block mb-2 text-base" htmlFor="fromId">
-            Select From Wallet
-          </label>
-
-          <select
-            id="fromId"
-            className="w-full text-sm px-2 py-1.5 bg-zinc-950 block border-2 border-zinc-500 text-zinc-50 rounded-md"
-            {...register("fromId")}
-          >
-            <option disabled value="">
-              Select option
-            </option>
-            {wallets.map((item, index) => (
-              <option value={item.id} key={index}>
-                {item.bankName} (**** {item.accountNumber})
-              </option>
-            ))}
-          </select>
-          {errors.fromId?.message && (
-            <p className="text-xs p-1 text-red-500">{errors.fromId?.message}</p>
-          )}
-        </div>
-        <div className="w-full">
-          <label className="block mb-2 text-base" htmlFor="toId">
-            Select To Wallet
-          </label>
-
-          <select
-            id="toId"
-            className="w-full text-sm px-2 py-1.5 bg-zinc-950 block border-2 border-zinc-500 text-zinc-50 rounded-md"
-            {...register("toId")}
-          >
-            <option disabled value="">
-              Select option
-            </option>
-            {wallets.map((item, index) => (
-              <option value={item.id} key={index}>
-                {item.bankName} (**** {item.accountNumber})
-              </option>
-            ))}
-          </select>
-          {errors.toId?.message && (
-            <p className="text-xs p-1 text-red-500">{errors.toId?.message}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="amount">
-          Amount
-        </label>
-        <input
-          id="amount"
-          type="text"
-          inputMode="decimal"
-          placeholder="20.05"
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          {...register("amount")}
+      <TextField
+        id="amount"
+        label="Amount"
+        inputMode="decimal"
+        placeholder="200.00"
+        error={errors.amount?.message}
+        {...register("amount")}
+      />
+      <div className="flex flex-col gap-5 sm:flex-row sm:gap-4">
+        <WalletSelect
+          id="fromId"
+          label="From"
+          wallets={wallets}
+          error={errors.fromId?.message}
+          {...register("fromId")}
         />
-        {errors.amount?.message && (
-          <p className="text-xs p-1 text-red-500">{errors.amount?.message}</p>
-        )}
-      </div>
-
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="description">
-          Description
-        </label>
-        <input
-          id="description"
-          type="text"
-          placeholder="Took bus to school.."
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          {...register("description")}
+        <WalletSelect
+          id="toId"
+          label="To"
+          wallets={wallets}
+          error={errors.toId?.message}
+          {...register("toId")}
         />
-        {errors.description?.message && (
-          <p className="text-xs p-1 text-red-500">
-            {errors.description?.message}
-          </p>
-        )}
       </div>
+      <TextField
+        id="description"
+        label="Description"
+        placeholder="Cash withdrawal"
+        error={errors.description?.message}
+        {...register("description")}
+      />
+      <TextField
+        id="notes"
+        label="Note (optional)"
+        error={errors.notes?.message}
+        {...register("notes")}
+      />
 
-      <div className="w-full">
-        <label className="block mb-2 text-base" htmlFor="notes">
-          Note
-        </label>
-        <input
-          id="notes"
-          type="text"
-          placeholder="Could'nt take a walk due to rain"
-          className="w-full text-sm px-2 py-1.5 bg-transparent block border-2 border-zinc-500 text-zinc-50 rounded-md"
-          {...register("notes")}
-        />
-        {errors.notes?.message && (
-          <p className="text-xs p-1 text-red-500">{errors.notes?.message}</p>
-        )}
-      </div>
+      <FormMessage message={error} />
 
-      <Button
-        variant="secondary"
-        size="small"
-        className="w-full"
-        type="submit"
-        isLoading={isLoading}
-      >
-        Add
+      <Button type="submit" isLoading={isSubmitting} className="w-full">
+        {transfer ? "Save changes" : "Add transfer"}
       </Button>
-
-      {!formState.isSuccess && formState.message && (
-        <p
-          className={`w-full text-center text-xs p-1 px-4 py-2 bg-red-100 rounded-lg opacity-90 text-red-500`}
-        >
-          {formState.message}
-        </p>
-      )}
-      {formState.isSuccess && formState.message && (
-        <p
-          className={`w-full text-center text-xs p-1 px-4 py-2 rounded-lg bg-green-100 opacity-90 text-green-500`}
-        >
-          {formState.message}
-        </p>
-      )}
     </form>
   );
 };
