@@ -1,9 +1,7 @@
+import DashboardPage from "./dashboardPage";
+
 const Dashboard = () => {
-  return (
-    <div>
-      <header className="text-lg font-bold">Dashboard</header>
-    </div>
-  );
+  return <DashboardPage />;
 };
 
 export default Dashboard;
