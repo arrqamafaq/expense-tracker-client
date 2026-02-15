@@ -56,7 +56,7 @@
   --color-danger-hover: var(--danger-hover);
   --color-on-danger: var(--on-danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
 }
 
 @layer base {
