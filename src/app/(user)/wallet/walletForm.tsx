@@ -86,6 +86,12 @@ const WalletForm = ({ wallet, onSaved }: Props) => {
         />
       </div>
 
+      {wallet && (
+        <p className="text-sm text-muted">
+          A change in balance is saved as an income or expense.
+        </p>
+      )}
+
       <FormMessage message={error} />
 
       <Button type="submit" isLoading={isSubmitting} className="w-full">
